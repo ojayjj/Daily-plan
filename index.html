@@ -31,30 +31,50 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;gap:10px;padding:4px 0}
 li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;color:var(--soft)}
 .empty{color:var(--soft)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+main[data-tab="settings"] .t{display:none}
+main:not([data-tab="settings"]) .s{display:none}
+li{transition:opacity .6s}li.done{opacity:.4}
 </style>
 </head>
 <body>
 <main>
 <header><span class="icon" id="icon"></span><h1 id="date"></h1><p id="theme"></p></header>
-<div class="wide week" id="week"></div>
-<section class="wide">
+<nav class="wide tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-settings" aria-pressed="false">Settings</button></nav>
+<div class="wide week t" id="week"></div>
+<section class="wide t">
 <form id="form">
 <input type="text" id="text" placeholder="Try: remind me to buy food at 5:15pm" aria-label="New item" required>
 <select id="kind" aria-label="Type"><option value="">Auto sort</option><option value="r">Reminder</option><option value="e">Event</option><option value="n">Note</option></select>
 <button class="go">Add</button>
 </form>
 </section>
-<section class="wide"><h2>Widget preview</h2><div id="widget"></div></section>
-<section><h2>Reminders</h2><ul id="r"></ul></section>
-<section><h2>Events</h2><ul id="e"></ul></section>
-<section class="wide"><h2>Notes</h2><ul id="n"></ul></section>
-<section class="wide"><h2>Alerts setup</h2><form id="cfgform" onsubmit="return false"><input type="text" id="url" placeholder="Server link (https://...workers.dev)" aria-label="Server link"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p></section>
+<section class="wide t"><h2>Widget preview</h2><div id="widget"></div></section>
+<section class="t"><h2>Reminders</h2><ul id="r"></ul></section>
+<section class="t"><h2>Events</h2><ul id="e"></ul></section>
+<section class="wide t"><h2>Notes</h2><ul id="n"></ul></section>
+<section class="wide s"><h2>Completed</h2><ul id="c"></ul><button id="clear" type="button">Clear all completed</button></section>
+<section class="wide s"><h2>Alerts setup</h2><form id="cfgform" onsubmit="return false"><input type="text" id="url" placeholder="Server link (https://...workers.dev)" aria-label="Server link"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p></section>
+<section class="wide s"><h2>Reminder schedule</h2>
+<p><label>Morning rundown <input type="time" id="rd"></label> <label><input type="checkbox" id="rdOn"> On</label></p>
+<p>Tasks with no time repeat daily until done:</p>
+<p><input type="time" id="s1" aria-label="First repeat"> <input type="time" id="s2" aria-label="Second repeat"> <input type="time" id="s3" aria-label="Third repeat"></p></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let items=[];try{items=JSON.parse(localStorage.getItem('myday'))||[]}catch(x){}
 const save=()=>{try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}sync()};
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('mydaycfg'))||{}}catch(x){return{}}};
+const tab=n=>{document.querySelector('main').dataset.tab=n;$('tab-today').setAttribute('aria-pressed',n=='today');$('tab-settings').setAttribute('aria-pressed',n=='settings')};
+$('tab-today').onclick=()=>tab('today');$('tab-settings').onclick=()=>tab('settings');
+$('clear').onclick=()=>{items=items.filter(x=>!x.done);save();render()};
+const defs={rd:'06:50',rdOn:true,s1:'09:00',s2:'15:00',s3:'19:00'};
+let st={...defs};try{st={...defs,...JSON.parse(localStorage.getItem('mydayset'))}}catch(x){}
+for(const i of ['rd','s1','s2','s3'])$(i).value=st[i];$('rdOn').checked=st.rdOn;
+async function pushSet(){st={rd:$('rd').value,rdOn:$('rdOn').checked,s1:$('s1').value,s2:$('s2').value,s3:$('s3').value};
+try{localStorage.setItem('mydayset',JSON.stringify(st))}catch(x){}
+if(!cfg().url)return;try{await api('/settings',{method:'POST',body:JSON.stringify({tz:Intl.DateTimeFormat().resolvedOptions().timeZone,rundown:st.rdOn?st.rd:'',slots:[st.s1,st.s2,st.s3].filter(Boolean)})});say('Schedule saved.')}catch(e){say('Could not save schedule: '+e.message)}}
+for(const i of ['rd','rdOn','s1','s2','s3'])$(i).onchange=pushSet;
 const say=t=>{$('status').textContent=t};
 const api=async(path,o={})=>{const c=cfg();const r=await fetch(c.url.replace(/\/$/,'')+path,{...o,headers:{'x-key':c.key,'content-type':'application/json'}});if(!r.ok)throw new Error(r.status==401?'wrong password':r.status);return r.json()};
 let timer;
@@ -63,7 +83,7 @@ const tasks=items.map(i=>{i.id=i.id||Math.random().toString(36).slice(2);const d
 await api('/tasks',{method:'POST',body:JSON.stringify(tasks)})}catch(e){say('Sync failed: '+e.message)}},600)}
 async function pull(){if(!cfg().url)return;try{const r=await api('/tasks');if(r.tasks.length){items=r.tasks;try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}render()}else sync()}catch(e){say('Server not reachable')}}
 $('connect').onclick=async()=>{localStorage.setItem('mydaycfg',JSON.stringify({url:$('url').value.trim(),key:$('key').value}));
-try{await(await caches.open('cfg')).put('/cfg',new Response(JSON.stringify(cfg())));await api('/vapid');say('Connected.');pull()}catch(e){say('Could not connect: '+e.message)}};
+try{await(await caches.open('cfg')).put('/cfg',new Response(JSON.stringify(cfg())));await api('/vapid');say('Connected.');pull();pushSet()}catch(e){say('Could not connect: '+e.message)}};
 $('alerts').onclick=async()=>{try{const perm=await Notification.requestPermission();
 if(perm!='granted')return say('Notifications are blocked. Allow them in Settings.');
 const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
@@ -118,6 +138,12 @@ s=s.replace(rem,'').replace(/^\s*note( to self)?\s*:?\s*/i,'').replace(/\s+/g,' 
 return{x:s[0].toUpperCase()+s.slice(1),k,t,d:key(d)}}
 let day=new Date();
 function render(){
+$('c').replaceChildren(...items.filter(x=>x.done).map(x=>{
+const li=document.createElement('li'),s=document.createElement('span');s.textContent=x.d.slice(4,10)+'  '+x.x;
+const u=document.createElement('button');u.textContent='↩';u.setAttribute('aria-label','Restore');u.onclick=()=>{x.done=false;save();render()};
+const r=document.createElement('button');r.textContent='✕';r.setAttribute('aria-label','Delete');r.onclick=()=>{items=items.filter(y=>y!==x);save();render()};
+li.append(u,s,r);return li}));
+if(!items.some(x=>x.done)){const li=document.createElement('li');li.className='empty';li.textContent='Nothing completed yet.';$('c').append(li)}
 const th=themeFor(day);
 document.documentElement.style.setProperty('--a',th.a);
 document.documentElement.style.setProperty('--b',th.b+'99');
@@ -130,11 +156,11 @@ b.textContent=d.toLocaleDateString('en-US',{weekday:'narrow'})+' '+d.getDate();
 b.setAttribute('aria-pressed',key(d)==key(day));
 b.onclick=()=>{day=d;render()};return b}));
 for(const k of ['r','e','n']){
-const list=items.filter(x=>x.k==k&&x.d==key(day)).sort((a,b)=>a.t.localeCompare(b.t));
+const list=items.filter(x=>x.k==k&&x.d==key(day)&&!x.done).sort((a,b)=>a.t.localeCompare(b.t));
 $(k).replaceChildren(...list.map(x=>{
 const li=document.createElement('li');li.className=x.done?'done':'';
 const c=document.createElement('button');c.textContent=x.done?'✓':'○';c.setAttribute('aria-label','Toggle done');
-c.onclick=()=>{x.done=!x.done;save();render()};
+c.onclick=()=>{x.done=true;save();li.className='done';c.textContent='✓';setTimeout(render,700)};
 const s=document.createElement('span');s.textContent=(x.t?clock(x.t)+'  ':'')+x.x;
 const r=document.createElement('button');r.textContent='✕';r.setAttribute('aria-label','Delete');
 r.onclick=()=>{items=items.filter(y=>y!==x);save();render()};
