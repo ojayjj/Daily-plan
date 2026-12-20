@@ -40,7 +40,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tabs button{padding:9px 3px;font-size:.9rem;background:#ffffffd9;border-color:#fff;color:#526b83}
 .tabs button[aria-pressed="true"]{background:#7895b5;color:#fff;border-color:#7895b5}
-main:not([data-tab="today"]) .t,main:not([data-tab="habits"]) .h,main:not([data-tab="journal"]) .j,main:not([data-tab="settings"]) .s{display:none}
+main:not([data-tab="today"]) .t,main:not([data-tab="habits"]) .h,main:not([data-tab="journal"]) .j,main:not([data-tab="settings"]) .s,main:not([data-tab="birthdays"]) .bdy{display:none}
 li{transition:opacity .4s}li.done{opacity:.42}
 details{background:#fff;border:1px solid #fff;border-radius:23px;padding:0 19px;box-shadow:0 7px 22px #506b850b}
 summary{list-style:none;cursor:pointer;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;color:#3d5871}
@@ -87,24 +87,37 @@ textarea{font:inherit;color:inherit;border:1px solid #dce4eb;border-radius:16px;
 #jmsg,#status,#jstat{color:#607b96;font-size:.9rem}
 @media(max-width:480px){main{padding:14px;gap:12px}.tabs button{font-size:.82rem}header{padding:23px 20px}header .icon{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.sky .st,.sky .todo,.shoot,.sky .burst{animation:none}}
+.week button{position:relative}
+.hol{position:absolute;top:-9px;right:-5px;font-size:12px;line-height:1;pointer-events:none}
+.wkh{text-align:center;font-size:.72rem;letter-spacing:.1em;color:var(--soft)}.week .past{opacity:.45}.urgl{display:flex;align-items:center;gap:6px;min-height:44px}
+.dd{display:flex;gap:3px;justify-content:center;margin-top:2px}.dd .dot{margin:0}.dot.bd{background:#e07a9b;box-shadow:0 0 0 2px #e07a9b24}
+#week:not(.open) .xtra{display:none}
+.mlabel{grid-column:1/-1;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);padding:6px 4px 0}
+.cd{color:#d0453b;font-size:.8rem;font-weight:600;margin-left:8px}.bdy .cd{color:#c85f80}
+.tabs{grid-template-columns:repeat(5,1fr);gap:6px}
+.sub{box-shadow:none;border:1px solid #e1e8ef;background:#f7f9fb;border-radius:16px;padding:0 12px;margin-bottom:8px}.sub summary{min-height:46px;font-weight:600;font-size:.95rem}
+.bfields{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.bfields input{flex:1 1 140px}
+@media(max-width:480px){.tabs button{font-size:.72rem;padding:9px 1px}}
 </style>
 </head>
 <body>
 <main data-tab="today">
 <header><span class="icon" id="icon"></span><h1 id="date"></h1><p id="theme"></p></header>
-<nav class="wide tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-habits" aria-pressed="false">Habits</button><button id="tab-journal" aria-pressed="false">Journal</button><button id="tab-settings" aria-pressed="false">Settings</button></nav>
+<nav class="wide tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-habits" aria-pressed="false">Habits</button><button id="tab-journal" aria-pressed="false">Journal</button><button id="tab-birthdays" aria-pressed="false">Birthdays</button><button id="tab-settings" aria-pressed="false">Settings</button></nav>
 <div class="wide week t" id="week"></div>
+<button id="wkmore" class="wide t" type="button">See the next 2 months</button>
 <section class="wide t">
 <form id="form">
 <input type="text" id="text" placeholder="Try: remind me to buy food at 5:15pm" aria-label="New item" required>
 <select id="kind" aria-label="Type"><option value="">Auto sort</option><option value="r">Reminder</option><option value="e">Event</option><option value="n">Note</option></select>
+<label class="urgl"><input type="checkbox" id="urg"> Urgent</label>
 <button class="go">Add</button>
 </form>
 </section>
 <details class="t" id="dr"><summary>Reminders</summary><ul id="r"></ul></details>
 <details class="t" id="de"><summary>Events</summary><ul id="e"></ul></details>
 <details class="wide t" id="dn"><summary>Notes</summary><ul id="n"></ul></details>
-<details class="wide t" id="holidays"><summary>U.S. federal holidays</summary><div id="holidayList" class="holiday-list"></div></details>
+<details class="wide t" id="holidays"><summary><span>Holidays <span class="cd" id="hcd"></span></span></summary><div id="holidayList" class="holiday-list"></div></details>
 <section class="wide h"><form id="hform"><input type="text" id="htext" placeholder="New habit, like: take vitamins every day" aria-label="New habit" required><button class="go">Add habit</button></form></section>
 <div class="wide h stack" id="habits"></div>
 <section class="wide j"><div id="jcal"></div></section>
@@ -113,6 +126,8 @@ textarea{font:inherit;color:inherit;border:1px solid #dce4eb;border-radius:16px;
 <p><button class="go" id="jsave" type="button">Save entry</button> <button id="jdel" type="button">Delete entry</button></p></section>
 <p class="wide j" id="jmsg" role="status"></p>
 <div class="wide j stack" id="jlist"></div>
+<section class="wide bdy"><form id="bform"><input type="text" id="bname" placeholder="Name" aria-label="Name" required><input type="date" id="bdate" aria-label="Birthday" required><label><input type="checkbox" id="bnoyr"> Don’t know the year</label><button class="go">Add</button></form></section>
+<div class="wide bdy stack" id="blist"></div>
 <details class="wide s"><summary>Completed</summary><ul id="c"></ul><button id="clear" type="button">Clear all completed</button></details>
 <details class="wide s"><summary>Alerts setup</summary><form id="cfgform" onsubmit="return false"><input type="text" id="url" placeholder="https://daily-plan.ojayjj2.workers.dev" aria-label="Server link"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p></details>
 <details class="wide s"><summary>Reminder schedule</summary>
@@ -129,7 +144,7 @@ const $=id=>document.getElementById(id);
 let items=[];try{items=JSON.parse(localStorage.getItem('myday'))||[]}catch(x){}
 const save=()=>{try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}sync()};
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('mydaycfg'))||{}}catch(x){return{}}};
-const TABS=['today','habits','journal','settings'];
+const TABS=['today','habits','journal','birthdays','settings'];
 const tab=n=>{document.querySelector('main').dataset.tab=n;for(const t of TABS)$('tab-'+t).setAttribute('aria-pressed',t==n)};
 for(const t of TABS)$('tab-'+t).onclick=()=>tab(t);
 $('clear').onclick=()=>{items=items.filter(x=>!x.done);save();render()};
@@ -144,7 +159,7 @@ const say=t=>{$('status').textContent=t};
 const api=async(path,o={})=>{const c=cfg();const r=await fetch(c.url.replace(/\/$/,'')+path,{...o,headers:{'x-key':c.key,'content-type':'application/json'}});if(!r.ok)throw new Error(r.status==401?'wrong password':r.status);return r.json()};
 let timer;
 function sync(){if(!cfg().url)return;clearTimeout(timer);timer=setTimeout(async()=>{try{
-const tasks=items.map(i=>{i.id=i.id||Math.random().toString(36).slice(2);const d=new Date(i.d),[h,m]=(i.t||'09:00').split(':');d.setHours(+h,+m,0,0);return{...i,due:d.getTime()}});
+const tasks=items.map(i=>{if(i.k=='b'&&i.md)return{...i,rep:'yearly',start:'2000-'+i.md,due:Date.now(),t:'',id:i.id||Math.random().toString(36).slice(2)};i.id=i.id||Math.random().toString(36).slice(2);const d=new Date(i.d),[h,m]=(i.t||'09:00').split(':');d.setHours(+h,+m,0,0);return{...i,due:d.getTime()}});
 await api('/tasks',{method:'POST',body:JSON.stringify(tasks)})}catch(e){say('Sync failed: '+e.message)}},600)}
 async function pull(){if(!cfg().url)return;try{const r=await api('/tasks');if(r.tasks.length){items=r.tasks;try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}render()}else sync()}catch(e){say('Server not reachable')}}
 $('connect').onclick=async()=>{localStorage.setItem('mydaycfg',JSON.stringify({url:$('url').value.trim(),key:$('key').value}));
@@ -163,7 +178,6 @@ if((m==12&&n==31)||(m==1&&n==1))return t('New Year glow','🎆','#9aa8ff','#d9d4
 if(m==2&&n==14)return t('Valentine’s Day','💗','#f3a6d0','#d8dcff');
 if(m==3&&n==17)return t('St. Patrick’s Day','🍀','#7fd8c8','#cdeeff');
 if(m==7&&n==4)return t('Fourth of July','🎇','#7f9dff','#ffd6de');
-if(m==10&&n==31)return t('Halloween','🎃','#a996ff','#ffd9b8');
 if(m==11&&d.getDay()==4&&n>=22&&n<=28)return t('Thanksgiving','🍂','#f0b98a','#cfe2ff');
 if(m==12&&(n==24||n==25))return t('Christmas','🎄','#7ccfd0','#ffd9e2');
 if(m==12||m<3)return t('Winter','❄️','#8ebcff','#d8efff');
@@ -206,29 +220,53 @@ const NAMES={r:'Reminders',e:'Events',n:'Notes'};let pref={};
 function nthWeekday(year,month,weekday,n){const first=new Date(year,month,1).getDay();return new Date(year,month,1+((weekday-first+7)%7)+(n-1)*7)}
 function lastWeekday(year,month,weekday){const last=new Date(year,month+1,0),back=(last.getDay()-weekday+7)%7;return new Date(year,month,last.getDate()-back)}
 function observed(d){const x=new Date(d);if(x.getDay()==6)x.setDate(x.getDate()-1);else if(x.getDay()==0)x.setDate(x.getDate()+1);return x}
-function federalHolidays(year){
- const fixed=[['New Year’s Day',new Date(year,0,1)],['Juneteenth National Independence Day',new Date(year,5,19)],['Independence Day',new Date(year,6,4)],['Veterans Day',new Date(year,10,11)],['Christmas Day',new Date(year,11,25)]];
- return [
-  ...fixed.map(([name,date])=>({name,date:observed(date)})),
-  {name:'Martin Luther King Jr. Day',date:nthWeekday(year,0,1,3)},
-  {name:'Washington’s Birthday',date:nthWeekday(year,1,1,3)},
-  {name:'Memorial Day',date:lastWeekday(year,4,1)},
-  {name:'Labor Day',date:nthWeekday(year,8,1,1)},
-  {name:'Columbus Day',date:nthWeekday(year,9,1,2)},
-  {name:'Thanksgiving Day',date:nthWeekday(year,10,4,4)}
- ].sort((a,b)=>a.date-b.date);
-}
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),k=(19*a+b-d-g+15)%30,i=Math.floor(c/4),j=c%4,l=(32+2*e+2*i-k-j)%7,m=Math.floor((a+11*k+22*l)/451),mo=Math.floor((k+l-7*m+114)/31),da=(k+l-7*m+114)%31+1;return new Date(y,mo-1,da)};
+function holidays(y){const L=(name,emoji,date)=>({name,emoji,date});return[
+L('New Year’s Day','🎆',new Date(y,0,1)),L('Martin Luther King Jr. Day','🕊️',nthWeekday(y,0,1,3)),L('Valentine’s Day','💗',new Date(y,1,14)),
+L('Presidents’ Day','🏛️',nthWeekday(y,1,1,3)),L('St. Patrick’s Day','☘️',new Date(y,2,17)),L('Easter','🐣',easter(y)),
+L('Mother’s Day','💐',nthWeekday(y,4,0,2)),L('Memorial Day','🇺🇸',lastWeekday(y,4,1)),L('Father’s Day','👔',nthWeekday(y,5,0,3)),
+L('Juneteenth','✊',new Date(y,5,19)),L('Independence Day','🎇',new Date(y,6,4)),L('Labor Day','🛠️',nthWeekday(y,8,1,1)),
+L('Columbus Day','🧭',nthWeekday(y,9,1,2)),L('Veterans Day','🎖️',new Date(y,10,11)),L('Thanksgiving','🦃',nthWeekday(y,10,4,4)),
+L('Christmas','🎄',new Date(y,11,25))].sort((a,b)=>a.date-b.date)}
+const allHol=()=>{const y=new Date().getFullYear();return[...holidays(y),...holidays(y+1)]};
+const holMap=()=>Object.fromEntries(allHol().map(x=>[ymdL(x.date),x]));
+let wkOpen=false;
 function renderHolidays(){
- const today=new Date();today.setHours(0,0,0,0);
- const all=[...federalHolidays(today.getFullYear()),...federalHolidays(today.getFullYear()+1)];
- const upcoming=all.filter(h=>h.date>=today).slice(0,5);
- $('holidayList').replaceChildren(...upcoming.map(h=>{
-  const row=document.createElement('div');row.className='holiday-row';
-  const name=document.createElement('strong');name.textContent=h.name;
-  const date=document.createElement('span');date.className='muted';date.textContent=h.date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  row.append(name,date);return row;
- }));
-}
+const today=new Date();today.setHours(0,0,0,0);
+const up=allHol().filter(x=>x.date>=today),n=up[0],days=Math.round((n.date-today)/864e5);
+$('hcd').textContent=(days==0?'Today is '+n.name:days==1?'Tomorrow is '+n.name:days+' days until '+n.name)+' '+n.emoji;
+$('holidayList').replaceChildren(...up.slice(0,8).map(x=>{const d=Math.round((x.date-today)/864e5);
+const row=document.createElement('div');row.className='holiday-row';
+const name=document.createElement('strong');name.textContent=x.emoji+' '+x.name;
+const date=document.createElement('span');date.className='muted';date.textContent=x.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+(d==0?'today':d==1?'tomorrow':'in '+d+' days');
+row.append(name,date);return row}))}
+const bopen=new Set();
+function nextBday(md){const t=new Date();t.setHours(0,0,0,0);const mo=+md.slice(0,2)-1,da=+md.slice(3);let d=new Date(t.getFullYear(),mo,da);if(d<t)d=new Date(t.getFullYear()+1,mo,da);return d}
+function renderBirthdays(){
+const t=new Date();t.setHours(0,0,0,0);
+const bs=items.filter(x=>x.k=='b'&&x.md).map(x=>({x,d:nextBday(x.md)})).sort((a,b)=>a.d-b.d);
+$('blist').replaceChildren(...bs.map(({x,d})=>{
+const days=Math.round((d-t)/864e5),det=document.createElement('details'),sm=document.createElement('summary'),lab=document.createElement('span'),nm=document.createElement('span'),cd=document.createElement('span');
+nm.textContent='🎂 '+x.x;cd.className='cd';
+cd.textContent=d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+(days==0?'today!':days==1?'tomorrow':'in '+days+' days')+(x.year?' · turns '+(d.getFullYear()-x.year):'');
+lab.append(nm,cd);sm.append(lab);
+const nin=document.createElement('input'),din=document.createElement('input'),f=document.createElement('div');
+nin.type='text';nin.value=x.x;nin.setAttribute('aria-label','Name');din.type='date';din.value=(x.year||'2000')+'-'+x.md;din.setAttribute('aria-label','Birthday');f.className='bfields';f.append(nin,din);
+nin.onchange=()=>{x.x=nin.value.trim()||x.x;save();renderBirthdays()};
+din.onchange=()=>{if(!din.value)return;x.md=din.value.slice(5);if(x.year)x.year=din.value.slice(0,4);save();render()};
+const sub=(title,field,ph)=>{const s=document.createElement('details'),ss=document.createElement('summary'),ta=document.createElement('textarea'),id=x.id+field;
+s.className='sub';ss.textContent=title;ta.value=x[field]||'';ta.placeholder=ph;ta.setAttribute('aria-label',title);ta.oninput=()=>{x[field]=ta.value;save()};
+s.append(ss,ta);s.open=bopen.has(id);s.ontoggle=()=>{s.open?bopen.add(id):bopen.delete(id)};return s};
+const del=document.createElement('button');del.type='button';del.textContent='Delete';
+del.onclick=()=>{if(del.dataset.s){items=items.filter(i=>i!==x);save();render()}else{del.dataset.s='1';del.textContent='Tap again to delete'}};
+det.append(sm,f,sub('Things they like','likes','Favorite food, colors, hobbies...'),sub('Wishlist','wish','Gift ideas, sizes, links...'),del);
+det.open=bopen.has(x.id);det.ontoggle=()=>{det.open?bopen.add(x.id):bopen.delete(x.id)};return det}));
+if(!bs.length){const p=document.createElement('p');p.className='empty';p.textContent='Add a name and date to start. Open a card to save what they like and their wishlist.';$('blist').append(p)}}
+$('bform').onsubmit=e=>{e.preventDefault();const n=$('bname').value.trim(),v=$('bdate').value;if(!n||!v)return;
+items.push({id:rid(),k:'b',x:n,md:v.slice(5),year:$('bnoyr').checked?'':v.slice(0,4),likes:'',wish:'',d:'',done:false});save();
+$('bname').value='';$('bdate').value='';$('bnoyr').checked=false;render()};
+$('wkmore').onclick=()=>{wkOpen=!wkOpen;render()};
+const carry=(x,d)=>{const t=new Date();t.setHours(0,0,0,0);return !x.rep&&!x.done&&!['j','b'].includes(x.k)&&ymdL(d)==ymdL(t)&&new Date(x.d)<t};
 function render(){
 $('c').replaceChildren(...items.filter(x=>x.done).map(x=>{
 const li=document.createElement('li'),s=document.createElement('span');s.textContent=x.d.slice(4,10)+'  '+x.x;
@@ -241,27 +279,32 @@ document.documentElement.style.setProperty('--a',th.a);
 document.documentElement.style.setProperty('--b',th.b+'99');
 $('icon').textContent=th.icon;$('theme').textContent=th.name;
 $('date').textContent=day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-$('week').replaceChildren(...[...Array(21)].map((_,i)=>{
-const d=new Date();d.setDate(d.getDate()+i);
-const b=document.createElement('button');
-b.textContent=d.toLocaleDateString('en-US',{weekday:'narrow'})+' '+d.getDate();
-if(items.some(x=>x.k=='j'&&x.d==key(d)))b.append(Object.assign(document.createElement('i'),{className:'dot'}));
-b.setAttribute('aria-pressed',key(d)==key(day));
-b.onclick=()=>{day=d;pref={};render()};return b}));
+{const hm=holMap(),bs=new Set(items.filter(x=>x.k=='b'&&x.md).map(x=>x.md)),nodes=[],t0=new Date();t0.setHours(0,0,0,0);
+for(const l of 'SMTWTFS')nodes.push(Object.assign(document.createElement('div'),{className:'wkh',textContent:l}));
+for(let i=0;i<70;i++){const d=new Date(t0);d.setDate(t0.getDate()-t0.getDay()+i);const xt=i>=21,y=ymdL(d);
+const b=document.createElement('button');b.textContent=d.getDate()==1?d.toLocaleDateString('en-US',{month:'short'})+' 1':String(d.getDate());b.className=(xt?'xtra ':'')+(d<t0?'past':'');
+const dd=document.createElement('span');dd.className='dd';
+if(items.some(x=>x.k=='j'&&x.d==key(d)))dd.append(Object.assign(document.createElement('i'),{className:'dot'}));
+if(bs.has(y.slice(5)))dd.append(Object.assign(document.createElement('i'),{className:'dot bd'}));
+if(dd.childNodes.length)b.append(dd);
+const hl=hm[y];if(hl){b.append(Object.assign(document.createElement('span'),{className:'hol',textContent:hl.emoji}));b.title=hl.name}
+b.setAttribute('aria-pressed',key(d)==key(day));b.onclick=()=>{day=d;pref={};render()};nodes.push(b)}
+$('week').replaceChildren(...nodes);$('week').classList.toggle('open',wkOpen);$('wkmore').textContent=wkOpen?'Show less':'See the next 2 months'}
 for(const k of ['r','e','n']){
-const list=items.filter(x=>x.k==k&&onDay(x,day)&&!isDone(x,ymdL(day))).sort((a,b)=>a.t.localeCompare(b.t));
+const list=items.filter(x=>x.k==k&&(onDay(x,day)||carry(x,day))&&!isDone(x,ymdL(day))).sort((a,b)=>a.t.localeCompare(b.t));
 $(k).replaceChildren(...list.map(x=>{
 const li=document.createElement('li');li.className=x.done?'done':'';
 const c=document.createElement('button');c.textContent=x.done?'✓':'○';c.setAttribute('aria-label','Toggle done');
 c.onclick=()=>{if(x.rep)x.doneOn=[...(x.doneOn||[]),ymdL(day)].slice(-120);else x.done=true;save();li.className='done';c.textContent='✓';setTimeout(render,700)};
-const s=document.createElement('span');s.textContent=(x.k=='e'?'🎉 ':'')+(x.rep?'↻ ':'')+(x.t?clock(x.t)+'  ':'')+x.x+(x.rep&&streak(x)>1?'  · '+streak(x)+' in a row':'');
+const s=document.createElement('span');s.textContent=(x.urg?'❗ ':'')+(x.k=='e'?'🎉 ':'')+(x.rep?'↻ ':'')+(x.t?clock(x.t)+'  ':'')+x.x+(x.rep&&streak(x)>1?'  · '+streak(x)+' in a row':'')+(carry(x,day)?'  · from '+x.d.slice(4,10):'');
+const ug=document.createElement('button');ug.textContent=x.urg?'❗':'❕';ug.setAttribute('aria-label','Toggle urgent');ug.onclick=()=>{x.urg=!x.urg;save();render()};
 const r=document.createElement('button');r.textContent='✕';r.setAttribute('aria-label','Delete');
 r.onclick=()=>{items=items.filter(y=>y!==x);save();render()};
-li.append(c,s,r);return li}));
+if(k=='n')li.append(c,s,r);else li.append(c,s,ug,r);return li}));
 if(!list.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing yet. Add one above.';$(k).append(li)}
 const dt=$('d'+k);dt.open=pref[k]??list.length>0;dt.firstElementChild.textContent=NAMES[k]+(list.length?' · '+list.length:'');
 }
-const todo=items.filter(x=>onDay(x,new Date())&&x.k!='n'&&x.k!='j'&&!isDone(x,ymdL(new Date()))).sort((a,b)=>(a.t||'').localeCompare(b.t||''));
+const todo=items.filter(x=>(onDay(x,new Date())||carry(x,new Date()))&&x.k!='n'&&x.k!='j'&&!isDone(x,ymdL(new Date()))).sort((a,b)=>(a.t||'').localeCompare(b.t||''));
 $('widget').replaceChildren();
 if(!todo.length){
  const p=document.createElement('div');p.className='widget-empty';p.textContent='A clear day. Nothing awaiting your attention.';$('widget').append(p);
@@ -274,7 +317,7 @@ if(!todo.length){
  });
  if(todo.length>4){const more=document.createElement('p');more.className='muted';more.textContent='+'+(todo.length-4)+' more';$('widget').append(more)}
 }
-renderHolidays();renderHabits();renderJournal();
+renderHolidays();renderBirthdays();renderHabits();renderJournal();
 }
 const pad=n=>String(n).padStart(2,'0');
 const ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -324,6 +367,8 @@ if(!hs.length){const p=document.createElement('p');p.className='empty';p.textCon
 for(const k of ['r','e','n'])$('d'+k).firstElementChild.onclick=()=>{pref[k]=!$('d'+k).open};
 $('hform').onsubmit=e=>{e.preventDefault();const x=$('htext').value.trim();if(!x)return;
 const rp=repeat(x);if(!rp.rep)rp.rep='daily';const p=parse(rp.s);p.k='r';
+const ug=$('urg').checked||/\b(urgent|asap|important)\b|!!/i.test(x);
+if(ug){p.x=p.x.replace(/\b(urgent(ly)?|asap)\b[:,-]?\s*/i,'').replace(/\s*!!+/,'').trim()||p.x;p.x=p.x[0].toUpperCase()+p.x.slice(1)}
 const sd=new Date(p.d);if(rp.rep=='weekly'&&!rp.days.length)rp.days=[sd.getDay()];
 items.push({...p,rep:rp.rep,days:rp.days,start:ymdL(sd),doneOn:[],done:false,id:rid()});save();$('htext').value='';render()};
 const te=new TextEncoder(),td=new TextDecoder();
@@ -341,7 +386,7 @@ ta.disabled=false;ta.placeholder='Write anything...';$('jsave').disabled=false;$
 const lockedOut=m=>{ta.value='';ta.disabled=true;$('jsave').disabled=true;ta.placeholder=m};
 if(!e){ta.value='';return}
 if(!e.locked){ta.value=e.x||'';return}
-if(!jkey)return lockedOut('🔒 Locked. Unlock it in Settings.');
+if(!jkey)return lockedOut('');
 try{ta.value=await unseal(e.enc,jkey)}catch(x){lockedOut('Could not unlock this entry.')}}
 function renderJournal(){
 const y=jmonth.getFullYear(),mo=jmonth.getMonth(),n=new Date(y,mo+1,0).getDate(),lead=new Date(y,mo,1).getDay();
@@ -359,10 +404,10 @@ $('jcal').replaceChildren(head,grid);
 const list=items.filter(x=>x.k=='j').sort((a,b)=>new Date(b.d)-new Date(a.d));
 $('jlist').replaceChildren(...list.map(x=>{
 const det=document.createElement('details'),sm=document.createElement('summary'),body=document.createElement('div');
-sm.textContent=new Date(x.d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})+(x.locked?'  🔒':'');
+sm.textContent=new Date(x.d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 det.append(sm,body);det.open=jopen.has(x.id)&&!(x.locked&&!jkey);
 det.ontoggle=()=>{det.open?jopen.add(x.id):jopen.delete(x.id)};
-if(x.locked&&!jkey)sm.onclick=e=>{e.preventDefault();jmsg('Unlock in Settings first.')};
+if(x.locked&&!jkey)sm.onclick=e=>e.preventDefault();
 else{const txt=document.createElement('div');txt.className='jtxt';body.append(txt);
 (x.locked?unseal(x.enc,jkey):Promise.resolve(x.x||'')).then(t=>{txt.textContent=t}).catch(()=>{txt.textContent='Could not unlock.'});
 const ed=document.createElement('button');ed.textContent='Edit';ed.onclick=()=>{jsel=new Date(x.d);renderJournal();loadEditor();$('jed').scrollIntoView({behavior:'smooth'})};body.append(ed)}
@@ -384,7 +429,7 @@ $('form').onsubmit=e=>{e.preventDefault();const x=$('text').value.trim();if(!x)r
 const rp=repeat(x),p=parse(rp.s);if($('kind').value)p.k=$('kind').value;else if(rp.bday)p.k='e';
 if(p.d==key(new Date())&&!/\b(today|tonight|in (\d+|an?) (min|hour|hr))/i.test(x))p.d=key(day);
 const sd=new Date(p.d);if(rp.rep=='weekly'&&!rp.days.length)rp.days=[sd.getDay()];
-items.push({...p,...(rp.rep?{rep:rp.rep,days:rp.days,start:ymdL(sd),doneOn:[]}:{}),done:false,id:Math.random().toString(36).slice(2)});day=new Date(p.d);save();$('text').value='';render()};
+items.push({...p,...(rp.rep?{rep:rp.rep,days:rp.days,start:ymdL(sd),doneOn:[]}:{}),urg:ug,done:false,id:Math.random().toString(36).slice(2)});day=new Date(p.d);save();$('text').value='';$('urg').checked=false;render()};
 render();loadEditor();pull();
 </script>
 </body>
