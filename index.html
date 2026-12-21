@@ -98,17 +98,30 @@ textarea{font:inherit;color:inherit;border:1px solid #dce4eb;border-radius:16px;
 .sub{box-shadow:none;border:1px solid #e1e8ef;background:#f7f9fb;border-radius:16px;padding:0 12px;margin-bottom:8px}.sub summary{min-height:46px;font-weight:600;font-size:.95rem}
 .bfields{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.bfields input{flex:1 1 140px}
 @media(max-width:480px){.tabs button{font-size:.72rem;padding:9px 1px}}
+main:not([data-tab="movies"]) .mv,main:not([data-tab="store"]) .sp{display:none}
+.tabs{grid-template-columns:repeat(3,1fr)}#menu{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}#menu[hidden]{display:none}#menu button{padding:12px;background:#ffffffd9;border-color:#fff;color:#526b83}
+#home .hg{font-size:1.7rem;font-weight:500;line-height:1.2}#home .ht{font-size:2.1rem;margin-top:6px}#home .hd{color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+#home .hh{margin:18px 0 6px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between}
+#hlist{list-style:none;margin:0;padding:0}#hlist li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #0001}#hlist span{flex:1;overflow-wrap:anywhere}
+#home blockquote{margin:6px 0;font-style:italic;font-size:1.1rem}#home .hc{margin:0;color:var(--soft);letter-spacing:.08em;font-size:.8rem}
+#home .hcd{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #0001;color:var(--soft)}#home .hcd b{color:inherit;font-weight:700}
+.mr{margin:10px 0 2px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}.mv ul,.sp ul{list-style:none;margin:0;padding:0}.mv li,.sp li{display:flex;gap:10px;align-items:center;padding:4px 0}.mv li span,.sp li span{flex:1;overflow-wrap:anywhere}.sp li.done span{text-decoration:line-through;opacity:.55}
 </style>
 </head>
 <body>
 <main data-tab="today">
 <header><span class="icon" id="icon"></span><h1 id="date"></h1><p id="theme"></p></header>
-<nav class="wide tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-habits" aria-pressed="false">Habits</button><button id="tab-journal" aria-pressed="false">Journal</button><button id="tab-birthdays" aria-pressed="false">Birthdays</button><button id="tab-settings" aria-pressed="false">Settings</button></nav>
+<nav class="wide tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-habits" aria-pressed="false">Habits</button><button id="menubtn" type="button" aria-expanded="false" aria-pressed="false">☰ Menu</button></nav>
+<div class="wide" id="menu" hidden><button id="tab-journal" type="button">Journal</button><button id="tab-birthdays" type="button">Birthdays</button><button id="tab-movies" type="button">Movies</button><button id="tab-store" type="button">Store</button><button id="tab-settings" type="button">Settings</button></div>
+<section class="wide t" id="home"><div class="hg" id="hgreet"></div><div class="ht" id="htime"></div><div class="hd" id="hdate"></div>
+<h3 class="hh"><span>Today’s checklist</span><span id="hcount"></span></h3><ul id="hlist"></ul>
+<h3 class="hh">Today’s scripture</h3><blockquote id="hverse"></blockquote><p class="hc" id="hvref"></p>
+<div class="hcd"><span>NEXT COUNTDOWN</span><b id="hnext"></b></div></section>
 <div class="wide week t" id="week"></div>
 <button id="wkmore" class="wide t" type="button">See the next 2 months</button>
 <section class="wide t">
 <form id="form">
-<input type="text" id="text" placeholder="Try: remind me to buy food at 5:15pm" aria-label="New item" required>
+<input type="text" id="text" aria-label="New item" required>
 <select id="kind" aria-label="Type"><option value="">Auto sort</option><option value="r">Reminder</option><option value="e">Event</option><option value="n">Note</option></select>
 <label class="urgl"><input type="checkbox" id="urg"> Urgent</label>
 <button class="go">Add</button>
@@ -118,18 +131,24 @@ textarea{font:inherit;color:inherit;border:1px solid #dce4eb;border-radius:16px;
 <details class="t" id="de"><summary>Events</summary><ul id="e"></ul></details>
 <details class="wide t" id="dn"><summary>Notes</summary><ul id="n"></ul></details>
 <details class="wide t" id="holidays"><summary><span>Holidays <span class="cd" id="hcd"></span></span></summary><div id="holidayList" class="holiday-list"></div></details>
-<section class="wide h"><form id="hform"><input type="text" id="htext" placeholder="New habit, like: take vitamins every day" aria-label="New habit" required><button class="go">Add habit</button></form></section>
+<section class="wide h"><form id="hform"><input type="text" id="htext" aria-label="New habit" required><button class="go">Add habit</button></form></section>
 <div class="wide h stack" id="habits"></div>
 <section class="wide j"><div id="jcal"></div></section>
-<section class="wide j" id="jed"><h2 id="jtitle"></h2><textarea id="jtext" placeholder="Write anything..." aria-label="Journal entry"></textarea>
+<details class="wide j" id="jed" open><summary id="jtitle"></summary><textarea id="jtext" aria-label="Journal entry"></textarea>
 <p><label><input type="checkbox" id="jlock"> 🔒 Lock this entry</label></p>
-<p><button class="go" id="jsave" type="button">Save entry</button> <button id="jdel" type="button">Delete entry</button></p></section>
+<p><button class="go" id="jsave" type="button">Save entry</button> <button id="jdel" type="button">Delete entry</button></p></details>
 <p class="wide j" id="jmsg" role="status"></p>
 <div class="wide j stack" id="jlist"></div>
 <section class="wide bdy"><form id="bform"><input type="text" id="bname" placeholder="Name" aria-label="Name" required><select id="bmo" aria-label="Month"></select><select id="bday" aria-label="Day"></select><input type="number" id="byr" placeholder="Year (optional)" min="1900" max="2100" aria-label="Year (optional)"><label><input type="checkbox" id="bgift"> Gift?</label><button class="go">Add</button></form></section>
 <div class="wide bdy stack" id="blist"></div>
+<section class="wide mv"><form id="mform"><input type="text" id="mtitle" aria-label="Movie title" required><select id="mgenre" aria-label="Genre"></select><select id="mrate" aria-label="Rating"></select><button class="go">Add movie</button></form></section>
+<div class="wide mv stack" id="mlist"></div>
+<section class="wide sp"><h2>When are you going to the store?</h2><p><input type="datetime-local" id="storeAt" aria-label="Store trip date and time"></p></section>
+<section class="wide sp"><form id="sform"><input type="text" id="sitem" aria-label="Item to buy" required><button class="go">Add</button></form></section>
+<details class="wide sp" open><summary id="ssum">Need to buy</summary><ul id="slist"></ul><button id="sclear" type="button">Clear checked</button></details>
+<details class="wide s"><summary>Your name</summary><p><input type="text" id="uname" aria-label="Your name"></p></details>
 <details class="wide s"><summary>Completed</summary><ul id="c"></ul><button id="clear" type="button">Clear all completed</button></details>
-<details class="wide s"><summary>Alerts setup</summary><form id="cfgform" onsubmit="return false"><input type="text" id="url" placeholder="https://daily-plan.ojayjj2.workers.dev" aria-label="Server link"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p></details>
+<details class="wide s"><summary>Alerts setup</summary><form id="cfgform" onsubmit="return false"><input type="text" id="url" aria-label="Server link"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p></details>
 <details class="wide s"><summary>Reminder schedule</summary>
 <p><label>Morning rundown <input type="time" id="rd"></label> <label><input type="checkbox" id="rdOn"> On</label></p>
 <p><label>Evening preview of tomorrow <input type="time" id="pv"></label> <label><input type="checkbox" id="pvOn"> On</label></p>
@@ -137,24 +156,27 @@ textarea{font:inherit;color:inherit;border:1px solid #dce4eb;border-radius:16px;
 <p>Tasks with no time repeat daily until done:</p>
 <p><input type="time" id="s1" aria-label="First repeat"> <input type="time" id="s2" aria-label="Second repeat"> <input type="time" id="s3" aria-label="Third repeat"></p></details>
 <details class="wide s" id="widgetPanel"><summary>Widget preview</summary><p class="muted">A compact preview of today’s outstanding reminders and events.</p><div id="widget"></div></details>
-<details class="wide s"><summary>Settings password</summary><form onsubmit="return false"><input type="password" id="jpw" placeholder="Enter your planner password" aria-label="Planner password" style="flex:1 1 160px"><button class="go" id="junlock" type="button">Verify password</button><button id="jlockup" type="button">Lock again</button></form><p id="jstat" role="status"></p></details>
+<details class="wide s"><summary>Settings password</summary><form onsubmit="return false"><input type="password" id="jpw" placeholder="Password" aria-label="Planner password" style="flex:1 1 160px"><button class="go" id="junlock" type="button">Verify password</button><button id="jlockup" type="button">Lock again</button></form><p id="jstat" role="status"></p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let items=[];try{items=JSON.parse(localStorage.getItem('myday'))||[]}catch(x){}
 const save=()=>{try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}sync()};
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('mydaycfg'))||{}}catch(x){return{}}};
-const TABS=['today','habits','journal','birthdays','settings'];
-const tab=n=>{document.querySelector('main').dataset.tab=n;for(const t of TABS)$('tab-'+t).setAttribute('aria-pressed',t==n)};
+const TABS=['today','habits','journal','birthdays','movies','store','settings'],LBL={journal:'Journal',birthdays:'Birthdays',movies:'Movies',store:'Store',settings:'Settings'};
+const tab=n=>{document.querySelector('main').dataset.tab=n;for(const t of TABS)$('tab-'+t).setAttribute('aria-pressed',t==n);$('menu').hidden=true;$('menubtn').setAttribute('aria-expanded','false');$('menubtn').textContent='☰ '+(LBL[n]||'Menu');$('menubtn').setAttribute('aria-pressed',!!LBL[n]);window.scrollTo(0,0)};
 for(const t of TABS)$('tab-'+t).onclick=()=>tab(t);
+$('menubtn').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('menubtn').setAttribute('aria-expanded',String(!$('menu').hidden))};
 $('clear').onclick=()=>{items=items.filter(x=>!x.done);save();render()};
-const defs={j1:'15:00',j2:'22:00',jOn:true,pv:'20:00',pvOn:true,rd:'06:50',rdOn:true,s1:'09:00',s2:'15:00',s3:'19:00'};
+const defs={name:'',storeAt:'',j1:'15:00',j2:'22:00',jOn:true,pv:'20:00',pvOn:true,rd:'06:50',rdOn:true,s1:'09:00',s2:'15:00',s3:'19:00'};
 let st={...defs};try{st={...defs,...JSON.parse(localStorage.getItem('mydayset'))}}catch(x){}
 for(const i of ['j1','j2','pv','rd','s1','s2','s3'])$(i).value=st[i];$('jOn').checked=st.jOn;$('rdOn').checked=st.rdOn;$('pvOn').checked=st.pvOn;
-async function pushSet(){st={j1:$('j1').value,j2:$('j2').value,jOn:$('jOn').checked,pv:$('pv').value,pvOn:$('pvOn').checked,rd:$('rd').value,rdOn:$('rdOn').checked,s1:$('s1').value,s2:$('s2').value,s3:$('s3').value};
+async function pushSet(){st={name:$('uname').value,storeAt:$('storeAt').value,j1:$('j1').value,j2:$('j2').value,jOn:$('jOn').checked,pv:$('pv').value,pvOn:$('pvOn').checked,rd:$('rd').value,rdOn:$('rdOn').checked,s1:$('s1').value,s2:$('s2').value,s3:$('s3').value};
 try{localStorage.setItem('mydayset',JSON.stringify(st))}catch(x){}
-if(!cfg().url)return;try{await api('/settings',{method:'POST',body:JSON.stringify({tz:Intl.DateTimeFormat().resolvedOptions().timeZone,rundown:st.rdOn?st.rd:'',preview:st.pvOn?st.pv:'',journal:st.jOn?[st.j1,st.j2].filter(Boolean):[],slots:[st.s1,st.s2,st.s3].filter(Boolean)})});say('Schedule saved.')}catch(e){say('Could not save schedule: '+e.message)}}
-for(const i of ['j1','j2','jOn','pv','pvOn','rd','rdOn','s1','s2','s3'])$(i).onchange=pushSet;
+if(!cfg().url)return;try{await api('/settings',{method:'POST',body:JSON.stringify({tz:Intl.DateTimeFormat().resolvedOptions().timeZone,rundown:st.rdOn?st.rd:'',preview:st.pvOn?st.pv:'',journal:st.jOn?[st.j1,st.j2].filter(Boolean):[],slots:[st.s1,st.s2,st.s3].filter(Boolean),storeAt:st.storeAt?new Date(st.storeAt).getTime():0})});say('Schedule saved.')}catch(e){say('Could not save schedule: '+e.message)}}
+for(const i of ['uname','storeAt','j1','j2','jOn','pv','pvOn','rd','rdOn','s1','s2','s3'])$(i).onchange=pushSet;
+$('uname').value=st.name||'';$('storeAt').value=st.storeAt||'';
+$('uname').addEventListener('input',()=>{st.name=$('uname').value;renderHome()});
 const say=t=>{$('status').textContent=t};
 const api=async(path,o={})=>{const c=cfg();const r=await fetch(c.url.replace(/\/$/,'')+path,{...o,headers:{'x-key':c.key,'content-type':'application/json'}});if(!r.ok)throw new Error(r.status==401?'wrong password':r.status);return r.json()};
 let timer;
@@ -258,7 +280,7 @@ const gl=document.createElement('label'),gc=document.createElement('input');gc.t
 nin.onchange=()=>{x.x=nin.value.trim()||x.x;save();renderBirthdays()};
 const chg=()=>{if(+dy.value>new Date(2024,+mo.value,0).getDate()){dy.value=new Date(2024,+mo.value,0).getDate()}x.md=pad(+mo.value)+'-'+pad(+dy.value);x.year=yr.value.trim();save();render()};mo.onchange=dy.onchange=yr.onchange=chg;
 const sub=(title,field,ph)=>{const s=document.createElement('details'),ss=document.createElement('summary'),ta=document.createElement('textarea'),id=x.id+field;
-s.className='sub';ss.textContent=title;ta.value=x[field]||'';ta.placeholder=ph;ta.setAttribute('aria-label',title);ta.oninput=()=>{x[field]=ta.value;save()};
+s.className='sub';ss.textContent=title;ta.value=x[field]||'';ta.setAttribute('aria-label',title);ta.oninput=()=>{x[field]=ta.value;save()};
 s.append(ss,ta);s.open=bopen.has(id);s.ontoggle=()=>{s.open?bopen.add(id):bopen.delete(id)};return s};
 const del=document.createElement('button');del.type='button';del.textContent='Delete';
 del.onclick=()=>{if(del.dataset.s){items=items.filter(i=>i!==x);save();render()}else{del.dataset.s='1';del.textContent='Tap again to delete'}};
@@ -323,7 +345,7 @@ if(!todo.length){
  });
  if(todo.length>4){const more=document.createElement('p');more.className='muted';more.textContent='+'+(todo.length-4)+' more';$('widget').append(more)}
 }
-renderHolidays();renderBirthdays();renderHabits();renderJournal();
+renderHolidays();renderBirthdays();renderHabits();renderJournal();renderHome();renderMovies();renderStore();
 }
 const pad=n=>String(n).padStart(2,'0');
 const ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -388,8 +410,8 @@ const jmsg=t=>{$('jmsg').textContent=t};
 const jFor=d=>items.find(x=>x.k=='j'&&x.d==key(d));
 async function loadEditor(){const e=jFor(jsel),ta=$('jtext');
 $('jtitle').textContent=jsel.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-ta.disabled=false;ta.placeholder='Write anything...';$('jsave').disabled=false;$('jlock').checked=!!(e&&e.locked);
-const lockedOut=m=>{ta.value='';ta.disabled=true;$('jsave').disabled=true;ta.placeholder=m};
+ta.disabled=false;$('jsave').disabled=false;$('jlock').checked=!!(e&&e.locked);
+const lockedOut=m=>{ta.value='';ta.disabled=true;$('jsave').disabled=true};
 if(!e){ta.value='';return}
 if(!e.locked){ta.value=e.x||'';return}
 if(!jkey)return lockedOut('');
@@ -431,10 +453,49 @@ armed=false;$('jdel').textContent='Delete entry';items=items.filter(x=>x!==e);sa
 $('junlock').onclick=async()=>{const pw=$('jpw').value;if(!pw||pw!==cfg().key)return $('jstat').textContent='Wrong password.';
 jkey=await deriveKey(pw);$('jpw').value='';$('jstat').textContent='Password verified. Journal entries are available until you close this page.';renderJournal();loadEditor()};
 $('jlockup').onclick=()=>{jkey=null;$('jstat').textContent='Locked.';renderJournal();loadEditor()};
+const VERSES=[["Be still, and know that I am God.","Psalm 46:10"],["The LORD is my shepherd; I shall not want.","Psalm 23:1"],["I can do all things through Christ which strengtheneth me.","Philippians 4:13"],["Trust in the LORD with all thine heart; and lean not unto thine own understanding.","Proverbs 3:5"],["In all thy ways acknowledge him, and he shall direct thy paths.","Proverbs 3:6"],["For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.","John 3:16"],["The LORD is my light and my salvation; whom shall I fear?","Psalm 27:1"],["Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee.","Isaiah 41:10"],["Cast thy burden upon the LORD, and he shall sustain thee.","Psalm 55:22"],["The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.","Psalm 34:18"],["This is the day which the LORD hath made; we will rejoice and be glad in it.","Psalm 118:24"],["Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.","Joshua 1:9"],["Delight thyself also in the LORD; and he shall give thee the desires of thine heart.","Psalm 37:4"],["Commit thy works unto the LORD, and thy thoughts shall be established.","Proverbs 16:3"],["For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.","Jeremiah 29:11"],["Come unto me, all ye that labour and are heavy laden, and I will give you rest.","Matthew 11:28"],["Casting all your care upon him; for he careth for you.","1 Peter 5:7"],["And we know that all things work together for good to them that love God, to them who are the called according to his purpose.","Romans 8:28"],["Let not your heart be troubled: ye believe in God, believe also in me.","John 14:1"],["The LORD bless thee, and keep thee.","Numbers 6:24"],["Rejoice in the Lord alway: and again I say, Rejoice.","Philippians 4:4"],["Now faith is the substance of things hoped for, the evidence of things not seen.","Hebrews 11:1"],["Thy word is a lamp unto my feet, and a light unto my path.","Psalm 119:105"],["Create in me a clean heart, O God; and renew a right spirit within me.","Psalm 51:10"],["The name of the LORD is a strong tower: the righteous runneth into it, and is safe.","Proverbs 18:10"],["A merry heart doeth good like a medicine: but a broken spirit drieth the bones.","Proverbs 17:22"],["A soft answer turneth away wrath: but grievous words stir up anger.","Proverbs 15:1"],["As iron sharpeneth iron; so a man sharpeneth the countenance of his friend.","Proverbs 27:17"],["Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.","2 Corinthians 5:17"],["Wait on the LORD: be of good courage, and he shall strengthen thine heart: wait, I say, on the LORD.","Psalm 27:14"],["But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.","Isaiah 40:31"],["God is our refuge and strength, a very present help in trouble.","Psalm 46:1"],["I will lift up mine eyes unto the hills, from whence cometh my help.","Psalm 121:1"],["My help cometh from the LORD, which made heaven and earth.","Psalm 121:2"],["O give thanks unto the LORD, for he is good: for his mercy endureth for ever.","Psalm 107:1"],["Bless the LORD, O my soul: and all that is within me, bless his holy name.","Psalm 103:1"],["As far as the east is from the west, so far hath he removed our transgressions from us.","Psalm 103:12"],["The LORD is good, a strong hold in the day of trouble; and he knoweth them that trust in him.","Nahum 1:7"],["But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.","Matthew 6:33"],["Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you.","Matthew 7:7"],["Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.","Matthew 5:16"],["With men this is impossible; but with God all things are possible.","Matthew 19:26"],["I am the way, the truth, and the life: no man cometh unto the Father, but by me.","John 14:6"],["A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another.","John 13:34"],["Be of good cheer; I have overcome the world.","John 16:33"],["And let us not be weary in well doing: for in due season we shall reap, if we faint not.","Galatians 6:9"],["For by grace are ye saved through faith; and that not of yourselves: it is the gift of God.","Ephesians 2:8"],["Be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ's sake hath forgiven you.","Ephesians 4:32"],["Finally, my brethren, be strong in the Lord, and in the power of his might.","Ephesians 6:10"],["And let the peace of God rule in your hearts, to the which also ye are called in one body; and be ye thankful.","Colossians 3:15"],["In every thing give thanks: for this is the will of God in Christ Jesus concerning you.","1 Thessalonians 5:18"],["For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.","2 Timothy 1:7"],["Let us therefore come boldly unto the throne of grace, that we may obtain mercy, and find grace to help in time of need.","Hebrews 4:16"],["Jesus Christ the same yesterday, and to day, and for ever.","Hebrews 13:8"],["If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.","James 1:5"],["Draw nigh to God, and he will draw nigh to you.","James 4:8"],["If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.","1 John 1:9"],["We love him, because he first loved us.","1 John 4:19"],["He healeth the broken in heart, and bindeth up their wounds.","Psalm 147:3"],["I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.","Psalm 139:14"],["The heavens declare the glory of God; and the firmament sheweth his handywork.","Psalm 19:1"],["Weeping may endure for a night, but joy cometh in the morning.","Psalm 30:5"]];
+const verseOf=d=>{const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),N=VERSES.length,m=[7,11,13,17].find(k=>N%k);return VERSES[(n*m)%N]};
+
+const GENRES=['Romance','Thriller / Horror','Christmas','Comedy','Action','Drama','Family / Animated','Sci-Fi / Fantasy','Other'],RATES=['G','PG','PG-13','R','Not rated'];
+const optFill=(sel,a)=>sel.replaceChildren(...a.map(v=>Object.assign(document.createElement('option'),{value:v,textContent:v})));
+optFill($('mgenre'),GENRES);optFill($('mrate'),RATES);let mopen={};
+const mk=(tag,txt,aria)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(aria)e.setAttribute('aria-label',aria);return e};
+$('mform').onsubmit=e=>{e.preventDefault();const t=$('mtitle').value.trim();if(!t)return;items.push({id:rid(),k:'m',x:t,genre:$('mgenre').value,rating:$('mrate').value,watched:false,d:'',done:false});save();$('mtitle').value='';render()};
+function renderMovies(){const ms=items.filter(x=>x.k=='m'),box=$('mlist');box.replaceChildren();
+for(const g of GENRES){const gm=ms.filter(x=>x.genre==g&&!x.watched);if(!gm.length)continue;
+const dt=document.createElement('details'),sm=mk('summary',g+' · '+gm.length);dt.open=mopen[g]??true;sm.onclick=()=>{mopen[g]=!dt.open};dt.append(sm);
+for(const r of RATES){const rm=gm.filter(x=>x.rating==r);if(!rm.length)continue;dt.append(Object.assign(mk('p',r),{className:'mr'}));const ul=mk('ul');
+for(const x of rm){const li=mk('li'),c=mk('button','○','Mark watched'),dl=mk('button','✕','Delete');c.onclick=()=>{x.watched=true;save();render()};dl.onclick=()=>{items=items.filter(y=>y!==x);save();render()};li.append(c,mk('span',x.x),dl);ul.append(li)}dt.append(ul)}
+box.append(dt)}
+const wm=ms.filter(x=>x.watched),wd=document.createElement('details'),ul2=mk('ul');wd.append(mk('summary','Watched · '+wm.length));
+for(const x of wm){const li=mk('li'),c=mk('button','✓','Move back to my list');c.onclick=()=>{x.watched=false;save();render()};li.append(c,mk('span',x.x+' · '+x.genre+' · '+x.rating));ul2.append(li)}
+wd.append(ul2);box.append(wd);
+if(!ms.length)box.prepend(Object.assign(mk('p','No movies yet.'),{className:'empty'}))}
+$('sform').onsubmit=e=>{e.preventDefault();const v=$('sitem').value.trim();if(!v)return;items.push({id:rid(),k:'s',x:v,got:false,d:'',done:false});save();$('sitem').value='';render()};
+$('sclear').onclick=()=>{items=items.filter(x=>!(x.k=='s'&&x.got));save();render()};
+function renderStore(){const ls=items.filter(x=>x.k=='s'),n=ls.filter(x=>!x.got).length;$('ssum').textContent='Need to buy'+(n?' · '+n:'');
+$('slist').replaceChildren(...ls.map(x=>{const li=mk('li'),c=mk('button',x.got?'✓':'○','Toggle bought'),dl=mk('button','✕','Delete');if(x.got)li.className='done';
+c.onclick=()=>{x.got=!x.got;save();render()};dl.onclick=()=>{items=items.filter(y=>y!==x);save();render()};li.append(c,mk('span',x.x),dl);return li}))}
+function renderHome(){const now=new Date(),hr=now.getHours(),nm=(st.name||'').trim(),ty=ymdL(now);
+$('hgreet').textContent=(hr<5?'Good night':hr<12?'Good morning':hr<17?'Good afternoon':hr<21?'Good evening':'Good night')+(nm?', '+nm:'')+'.';
+$('htime').textContent=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+$('hdate').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const list=items.filter(x=>['r','e'].includes(x.k)&&(onDay(x,now)||carry(x,now))&&!isDone(x,ty)).sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99'));
+$('hcount').textContent=list.length?list.length+' to do':'';
+$('hlist').replaceChildren(...list.map(x=>{const li=mk('li'),c=mk('button','○','Check off');
+c.onclick=()=>{if(x.rep)x.doneOn=[...(x.doneOn||[]),ty].slice(-120);else x.done=true;save();render()};
+li.append(c,mk('span',(x.t?clock(x.t)+'  ':'')+(x.urg?'❗ ':'')+(x.k=='e'?'🎉 ':'')+x.x+(carry(x,now)?'  · from '+x.d.slice(4,10):'')));return li}));
+if(!list.length)$('hlist').append(Object.assign(mk('li','All clear. Make a task ✨'),{className:'empty'}));
+const V=verseOf(now);$('hverse').textContent='“'+V[0]+'”';$('hvref').textContent=V[1].toUpperCase();
+const t0=new Date(now);t0.setHours(0,0,0,0);const nh=allHol().filter(x=>x.date>=t0).sort((a,b)=>a.date-b.date)[0];
+if(nh){const n=Math.round((nh.date-t0)/864e5);$('hnext').textContent=(n?n+' DAY'+(n>1?'S':''):'TODAY')+' · '+nh.name.toUpperCase()}}
+setInterval(()=>{if(document.visibilityState=='visible')renderHome()},30000);
 $('form').onsubmit=e=>{e.preventDefault();const x=$('text').value.trim();if(!x)return;
 const rp=repeat(x),p=parse(rp.s);if($('kind').value)p.k=$('kind').value;else if(rp.bday)p.k='e';
 if(!$('kind').value&&!rp.rep&&p.k!='e'&&!p.t&&!$('urg').checked&&!/\b(urgent|asap|important)\b|!!/i.test(x)&&!/^\s*(please |can you )?(remind me|don['’]?t forget)\b/i.test(x)&&!/\b(today|tonight|tomorrow|tmrw|next week|(sun|mon|tue|wed|thu|fri|sat)[a-z]*day|\d{1,2}\/\d{1,2}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}|the \d{1,2}(st|nd|rd|th)|in (\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (day|week|month|hour|hr|min|minute)s?)\b/i.test(x))p.k='n';
 if(p.d==key(new Date())&&!/\b(today|tonight|in (\d+|an?) (min|hour|hr))/i.test(x))p.d=key(day);
+const ug=$('urg').checked||/\b(urgent|asap|important)\b|!!/i.test(x);
+if(ug){p.x=p.x.replace(/\b(urgent(ly)?|asap)\b[:,-]?\s*/i,'').replace(/\s*!!+/,'').trim()||p.x;p.x=p.x[0].toUpperCase()+p.x.slice(1)}
 const sd=new Date(p.d);if(rp.rep=='weekly'&&!rp.days.length)rp.days=[sd.getDay()];
 items.push({...p,...(rp.rep?{rep:rp.rep,days:rp.days,start:ymdL(sd),doneOn:[]}:{}),urg:ug,done:false,id:Math.random().toString(36).slice(2)});day=new Date(p.d);save();$('text').value='';$('urg').checked=false;render()};
 render();loadEditor();pull();
