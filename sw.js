@@ -1,8 +1,8 @@
 self.addEventListener('push',e=>e.waitUntil((async()=>{
   let list=[];
   try{
-    const c=await(await caches.open('cfg')).match('/cfg'),{url,key}=await c.json();
-    const r=await fetch(url.replace(/\/$/,'')+'/pending',{headers:{'x-key':key},cache:'no-store'});
+    const c=await(await caches.open('cfg')).match('/cfg'),{url,key,user}=await c.json();
+    const r=await fetch(url.replace(/\/$/,'')+'/pending',{headers:{'x-key':key,'x-user':user||''},cache:'no-store'});
     list=(await r.json()).pending||[];
   }catch(x){}
   if(!list.length)list=[{title:'Reminder',body:'Open My Day to see what is due.',tag:'generic'}];
