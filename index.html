@@ -11,12 +11,12 @@
 <style>
 :root{
  color-scheme:light;
- --bg:#e8edf2;--card:#ffffff;--ink:#344b62;--soft:#71879b;
+ --g1:#edf1f5;--g2:#dfe7ee;--bg:#e8edf2;--card:#ffffff;--ink:#344b62;--soft:#71879b;
  --a:#7895b5;--b:#cbd8e4;--line:#c5d1dc;--silver:#aebdca;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(145deg,#edf1f5,#dfe7ee);color:var(--ink);font:500 16px/1.55 "DM Sans",system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:linear-gradient(145deg,var(--g1),var(--g2));color:var(--ink);font:500 16px/1.55 "DM Sans",system-ui,sans-serif;min-height:100vh}
 main{max-width:920px;margin:auto;padding:22px;display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
 header,.wide{grid-column:1/-1}
 header{position:relative;overflow:hidden;border:1px solid #ffffff;border-radius:30px;padding:27px 25px 25px;background:linear-gradient(135deg,#f9fbfd 0%,#e1e9f0 58%,#cbd9e5 100%);box-shadow:0 14px 36px #607b961c}
@@ -106,13 +106,16 @@ main:not([data-tab="movies"]) .mv,main:not([data-tab="store"]) .sp{display:none}
 #home blockquote{margin:6px 0;font-style:italic;font-size:1.1rem}#home .hc{margin:0;color:var(--soft);letter-spacing:.08em;font-size:.8rem}
 #home .hcd{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #0001;color:var(--soft)}#home .hcd b{color:inherit;font-weight:700}
 .mr{margin:10px 0 2px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}.mv ul,.sp ul{list-style:none;margin:0;padding:0}.mv li,.sp li{display:flex;gap:10px;align-items:center;padding:4px 0}.mv li span,.sp li span{flex:1;overflow-wrap:anywhere}.sp li.done span{text-decoration:line-through;opacity:.55}
+main:not([data-tab="assistant"]) .as{display:none}
+#chat{display:flex;flex-direction:column;max-height:55vh;overflow-y:auto;margin-bottom:10px}.bub{max-width:86%;padding:10px 14px;border-radius:18px;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.bub.me{margin-left:auto;background:var(--a,#7d99ba);color:#fff}.bub.ai{background:#ffffffd9;color:inherit}#cform{display:flex;gap:8px}#cform input{flex:1}
+[hidden]{display:none!important}.vrow{display:flex;gap:8px;align-items:center;min-height:44px}.sw{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0}.swb{width:48px;height:48px;border-radius:50%;padding:0;font-size:.72rem}.swb[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
 <main data-tab="today">
 <header><span class="icon" id="icon"></span><h1 id="date"></h1><p id="theme"></p></header>
-<nav class="wide tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-habits" aria-pressed="false">Habits</button><button id="menubtn" type="button" aria-expanded="false" aria-pressed="false">☰ Menu</button></nav>
-<div class="wide" id="menu" hidden><button id="tab-journal" type="button">Journal</button><button id="tab-birthdays" type="button">Birthdays</button><button id="tab-movies" type="button">Movies</button><button id="tab-store" type="button">Store</button><button id="tab-settings" type="button">Settings</button></div>
+<nav class="wide tabs" id="tabs"><button id="tab-today" aria-pressed="true">Today</button><button id="tab-habits" aria-pressed="false">Habits</button><button id="menubtn" type="button" aria-expanded="false" aria-pressed="false">☰ Menu</button></nav>
+<div class="wide" id="menu" hidden><button id="tab-assistant" type="button">My Assistant</button><button id="tab-journal" type="button">Journal</button><button id="tab-birthdays" type="button">Birthdays</button><button id="tab-movies" type="button">Movies</button><button id="tab-store" type="button">Store</button><button id="tab-settings" type="button">Settings</button></div>
 <section class="wide t" id="home"><div class="hg" id="hgreet"></div><div class="ht" id="htime"></div><div class="hd" id="hdate"></div>
 <h3 class="hh"><span>Today’s checklist</span><span id="hcount"></span></h3><ul id="hlist"></ul>
 <h3 class="hh">Today’s scripture</h3><blockquote id="hverse"></blockquote><p class="hc" id="hvref"></p>
@@ -141,14 +144,17 @@ main:not([data-tab="movies"]) .mv,main:not([data-tab="store"]) .sp{display:none}
 <div class="wide j stack" id="jlist"></div>
 <section class="wide bdy"><form id="bform"><input type="text" id="bname" placeholder="Name" aria-label="Name" required><select id="bmo" aria-label="Month"></select><select id="bday" aria-label="Day"></select><input type="number" id="byr" placeholder="Year (optional)" min="1900" max="2100" aria-label="Year (optional)"><label><input type="checkbox" id="bgift"> Gift?</label><button class="go">Add</button></form></section>
 <div class="wide bdy stack" id="blist"></div>
+<section class="wide as"><h2 id="aname">My Assistant</h2><div id="chat" aria-live="polite"></div><form id="cform"><input type="text" id="cin" aria-label="Message" autocomplete="off"><button class="go">Send</button></form></section>
 <section class="wide mv"><form id="mform"><input type="text" id="mtitle" aria-label="Movie title" required><select id="mgenre" aria-label="Genre"></select><select id="mrate" aria-label="Rating"></select><button class="go">Add movie</button></form></section>
 <div class="wide mv stack" id="mlist"></div>
 <section class="wide sp"><h2>When are you going to the store?</h2><p><input type="datetime-local" id="storeAt" aria-label="Store trip date and time"></p></section>
 <section class="wide sp"><form id="sform"><input type="text" id="sitem" aria-label="Item to buy" required><button class="go">Add</button></form></section>
 <details class="wide sp" open><summary id="ssum">Need to buy</summary><ul id="slist"></ul><button id="sclear" type="button">Clear checked</button></details>
-<details class="wide s"><summary>Your name</summary><p><input type="text" id="uname" aria-label="Your name"></p></details>
+<details class="wide s"><summary>Names</summary><p><label>Your name <input type="text" id="uname"></label></p><p><label>Assistant name <input type="text" id="anm"></label></p></details>
+<details class="wide s"><summary>Color theme</summary><div class="sw" id="swatches"></div></details>
+<details class="wide s"><summary>Show or hide tabs</summary><div id="vis"></div></details>
 <details class="wide s"><summary>Completed</summary><ul id="c"></ul><button id="clear" type="button">Clear all completed</button></details>
-<details class="wide s"><summary>Alerts setup</summary><form id="cfgform" onsubmit="return false"><input type="text" id="url" aria-label="Server link"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p></details>
+<details class="wide s"><summary>Alerts setup</summary><form id="cfgform" onsubmit="return false"><input type="text" id="url" aria-label="Server link"><input type="text" id="usr" placeholder="Username" aria-label="Username" autocapitalize="none" autocomplete="username" style="flex:1 1 140px"><input type="password" id="key" placeholder="Your password" aria-label="Password" style="flex:1 1 160px"><button class="go" id="connect" type="button">Connect</button><button id="alerts" type="button">Turn on alerts</button><button id="test" type="button">Send test</button></form><p id="status" role="status"></p><p>New here? Pick a username and password above (8+ characters), enter the invite code you were given, then tap Create my account.</p><p><label>Invite code <input type="text" id="inv"></label> <button id="register" type="button">Create my account</button></p></details>
 <details class="wide s"><summary>Reminder schedule</summary>
 <p><label>Morning rundown <input type="time" id="rd"></label> <label><input type="checkbox" id="rdOn"> On</label></p>
 <p><label>Evening preview of tomorrow <input type="time" id="pv"></label> <label><input type="checkbox" id="pvOn"> On</label></p>
@@ -159,33 +165,43 @@ main:not([data-tab="movies"]) .mv,main:not([data-tab="store"]) .sp{display:none}
 <details class="wide s"><summary>Settings password</summary><form onsubmit="return false"><input type="password" id="jpw" placeholder="Password" aria-label="Planner password" style="flex:1 1 160px"><button class="go" id="junlock" type="button">Verify password</button><button id="jlockup" type="button">Lock again</button></form><p id="jstat" role="status"></p></details>
 </main>
 <script>
+let vis;try{vis=JSON.parse(localStorage.getItem('mydayvis'))}catch(e){}
+if(!vis){const ex=!!(localStorage.getItem('myday')||localStorage.getItem('mydaycfg'));vis={habits:ex,assistant:ex,journal:ex,birthdays:ex,movies:ex,store:ex};try{localStorage.setItem('mydayvis',JSON.stringify(vis))}catch(e){}}
+function ANAME(){return ((st&&st.aname)||'').trim()||'My Assistant'}
 const $=id=>document.getElementById(id);
 let items=[];try{items=JSON.parse(localStorage.getItem('myday'))||[]}catch(x){}
 const save=()=>{try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}sync()};
 const cfg=()=>{try{return JSON.parse(localStorage.getItem('mydaycfg'))||{}}catch(x){return{}}};
-const TABS=['today','habits','journal','birthdays','movies','store','settings'],LBL={journal:'Journal',birthdays:'Birthdays',movies:'Movies',store:'Store',settings:'Settings'};
-const tab=n=>{document.querySelector('main').dataset.tab=n;for(const t of TABS)$('tab-'+t).setAttribute('aria-pressed',t==n);$('menu').hidden=true;$('menubtn').setAttribute('aria-expanded','false');$('menubtn').textContent='☰ '+(LBL[n]||'Menu');$('menubtn').setAttribute('aria-pressed',!!LBL[n]);window.scrollTo(0,0)};
+const TABS=['today','habits','assistant','journal','birthdays','movies','store','settings'],LBL={assistant:'Assistant',journal:'Journal',birthdays:'Birthdays',movies:'Movies',store:'Store',settings:'Settings'};
+const tab=n=>{document.querySelector('main').dataset.tab=n;for(const t of TABS)$('tab-'+t).setAttribute('aria-pressed',t==n);$('menu').hidden=true;$('menubtn').setAttribute('aria-expanded','false');$('menubtn').textContent='☰ '+(n=='assistant'?ANAME():LBL[n]||'Menu');$('menubtn').setAttribute('aria-pressed',!!LBL[n]);window.scrollTo(0,0)};
 for(const t of TABS)$('tab-'+t).onclick=()=>tab(t);
 $('menubtn').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('menubtn').setAttribute('aria-expanded',String(!$('menu').hidden))};
 $('clear').onclick=()=>{items=items.filter(x=>!x.done);save();render()};
-const defs={name:'',storeAt:'',j1:'15:00',j2:'22:00',jOn:true,pv:'20:00',pvOn:true,rd:'06:50',rdOn:true,s1:'09:00',s2:'15:00',s3:'19:00'};
+const defs={aname:'',name:'',storeAt:'',j1:'15:00',j2:'22:00',jOn:true,pv:'20:00',pvOn:true,rd:'06:50',rdOn:true,s1:'09:00',s2:'15:00',s3:'19:00'};
 let st={...defs};try{st={...defs,...JSON.parse(localStorage.getItem('mydayset'))}}catch(x){}
 for(const i of ['j1','j2','pv','rd','s1','s2','s3'])$(i).value=st[i];$('jOn').checked=st.jOn;$('rdOn').checked=st.rdOn;$('pvOn').checked=st.pvOn;
-async function pushSet(){st={name:$('uname').value,storeAt:$('storeAt').value,j1:$('j1').value,j2:$('j2').value,jOn:$('jOn').checked,pv:$('pv').value,pvOn:$('pvOn').checked,rd:$('rd').value,rdOn:$('rdOn').checked,s1:$('s1').value,s2:$('s2').value,s3:$('s3').value};
+async function pushSet(){st={aname:$('anm').value,name:$('uname').value,storeAt:$('storeAt').value,j1:$('j1').value,j2:$('j2').value,jOn:$('jOn').checked,pv:$('pv').value,pvOn:$('pvOn').checked,rd:$('rd').value,rdOn:$('rdOn').checked,s1:$('s1').value,s2:$('s2').value,s3:$('s3').value};
 try{localStorage.setItem('mydayset',JSON.stringify(st))}catch(x){}
 if(!cfg().url)return;try{await api('/settings',{method:'POST',body:JSON.stringify({tz:Intl.DateTimeFormat().resolvedOptions().timeZone,rundown:st.rdOn?st.rd:'',preview:st.pvOn?st.pv:'',journal:st.jOn?[st.j1,st.j2].filter(Boolean):[],slots:[st.s1,st.s2,st.s3].filter(Boolean),storeAt:st.storeAt?new Date(st.storeAt).getTime():0})});say('Schedule saved.')}catch(e){say('Could not save schedule: '+e.message)}}
-for(const i of ['uname','storeAt','j1','j2','jOn','pv','pvOn','rd','rdOn','s1','s2','s3'])$(i).onchange=pushSet;
-$('uname').value=st.name||'';$('storeAt').value=st.storeAt||'';
+for(const i of ['uname','anm','storeAt','j1','j2','jOn','pv','pvOn','rd','rdOn','s1','s2','s3'])$(i).onchange=pushSet;
+$('uname').value=st.name||'';$('anm').value=st.aname||'';$('storeAt').value=st.storeAt||'';
 $('uname').addEventListener('input',()=>{st.name=$('uname').value;renderHome()});
 const say=t=>{$('status').textContent=t};
-const api=async(path,o={})=>{const c=cfg();const r=await fetch(c.url.replace(/\/$/,'')+path,{...o,headers:{'x-key':c.key,'content-type':'application/json'}});if(!r.ok)throw new Error(r.status==401?'wrong password':r.status);return r.json()};
+const api=async(path,o={})=>{const c=cfg();const r=await fetch(c.url.replace(/\/$/,'')+path,{...o,headers:{'x-key':c.key,'x-user':c.user||'','content-type':'application/json'}});if(!r.ok)throw new Error(r.status==401?'wrong username or password':r.status);return r.json()};
 let timer;
 function sync(){if(!cfg().url)return;clearTimeout(timer);timer=setTimeout(async()=>{try{
 const tasks=items.map(i=>{if(i.k=='b'&&i.md)return{...i,rep:'yearly',start:'2000-'+i.md,due:Date.now(),t:'',id:i.id||Math.random().toString(36).slice(2)};i.id=i.id||Math.random().toString(36).slice(2);const d=new Date(i.d),[h,m]=(i.t||'09:00').split(':');d.setHours(+h,+m,0,0);return{...i,due:d.getTime()}});
 await api('/tasks',{method:'POST',body:JSON.stringify(tasks)})}catch(e){say('Sync failed: '+e.message)}},600)}
 async function pull(){if(!cfg().url)return;try{const r=await api('/tasks');if(r.tasks.length){items=r.tasks;try{localStorage.setItem('myday',JSON.stringify(items))}catch(x){}render()}else sync()}catch(e){say('Server not reachable')}}
-$('connect').onclick=async()=>{localStorage.setItem('mydaycfg',JSON.stringify({url:$('url').value.trim(),key:$('key').value}));
+$('connect').onclick=async()=>{const prev=cfg(),un=$('usr').value.trim().toLowerCase();
+if(prev.url&&(prev.user||'')!==un){items=[];try{localStorage.setItem('myday','[]');localStorage.removeItem('mydayset')}catch(x){}}
+localStorage.setItem('mydaycfg',JSON.stringify({url:$('url').value.trim(),user:un,key:$('key').value}));
 try{await(await caches.open('cfg')).put('/cfg',new Response(JSON.stringify(cfg())));await api('/vapid');say('Connected.');pull();pushSet()}catch(e){say('Could not connect: '+e.message)}};
+const DEFAULT_URL='https://daily-plan.ojayjj2.workers.dev';$('url').value=cfg().url||DEFAULT_URL;$('usr').value=cfg().user||'';
+$('register').onclick=async()=>{const u=$('url').value.trim().replace(/\/$/,''),k=$('key').value,un=$('usr').value.trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(un))return say('Choose a username: 3 to 20 letters, numbers or underscores.');if(k.length<8)return say('Choose a password with at least 8 characters.');
+try{const r=await fetch(u+'/register',{method:'POST',headers:{'x-key':k,'x-user':un,'content-type':'application/json'},body:JSON.stringify({invite:$('inv').value.trim()})});const j=await r.json();
+if(!r.ok)return say(j.error=='bad invite code'?'That invite code is not right.':j.error=='taken'?'That username is taken. Try another.':j.error=='full'?'This planner is full right now.':j.error=='bad username'?'Usernames are 3 to 20 letters, numbers or underscores.':'Could not create the account.');
+say('Account created.');$('connect').click()}catch(e){say('Could not reach the server.')}};
 $('alerts').onclick=async()=>{try{const perm=await Notification.requestPermission();
 if(perm!='granted')return say('Notifications are blocked. Allow them in Settings.');
 const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
@@ -345,7 +361,7 @@ if(!todo.length){
  });
  if(todo.length>4){const more=document.createElement('p');more.className='muted';more.textContent='+'+(todo.length-4)+' more';$('widget').append(more)}
 }
-renderHolidays();renderBirthdays();renderHabits();renderJournal();renderHome();renderMovies();renderStore();
+renderHolidays();renderBirthdays();renderHabits();renderJournal();renderHome();renderMovies();renderStore();applyPick();
 }
 const pad=n=>String(n).padStart(2,'0');
 const ymdL=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -490,8 +506,72 @@ const V=verseOf(now);$('hverse').textContent='“'+V[0]+'”';$('hvref').textCon
 const t0=new Date(now);t0.setHours(0,0,0,0);const nh=allHol().filter(x=>x.date>=t0).sort((a,b)=>a.date-b.date)[0];
 if(nh){const n=Math.round((nh.date-t0)/864e5);$('hnext').textContent=(n?n+' DAY'+(n>1?'S':''):'TODAY')+' · '+nh.name.toUpperCase()}}
 setInterval(()=>{if(document.visibilityState=='visible')renderHome()},30000);
+
+let chat=[];try{chat=JSON.parse(localStorage.getItem('mydaychat'))||[]}catch(x){}
+let pend=null;
+const INTRO=()=>'Hi, I’m '+ANAME()+'! Tell me what to remember, like “remind me tomorrow at 5:50pm to buy groceries” or “remind me in 3 days that I have a meeting at 10am,” and I’ll add it to your planner and set the alerts. You can also ask “what do I have today?”';
+function renderChat(){const c=$('chat');c.replaceChildren(...chat.map(m=>Object.assign(document.createElement('div'),{className:'bub '+m.w,textContent:m.t})));c.scrollTop=c.scrollHeight}
+function talk(t,w){chat.push({w,t});chat=chat.slice(-40);try{localStorage.setItem('mydaychat',JSON.stringify(chat))}catch(e){}renderChat()}
+const DATE_RE=/\b(today|tonight|tomorrow|tmrw|next week|(sun|mon|tue|wed|thu|fri|sat)[a-z]*day|\d{1,2}\/\d{1,2}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}|the \d{1,2}(st|nd|rd|th)|in (\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (day|week|month|hour|hr|min|minute)s?)\b/i;
+const tidy=s=>s.trim().replace(/^(hey|hi|hello)\b[,!\s]*/i,'').replace(/^(can|could|would|will) you (please )?/i,'').replace(/^please\s+/i,'').replace(/\bfor me\b/i,'').replace(/^add\s+/i,'').replace(/\s+to (my )?(calendar|reminders?|list|schedule|planner)\b/i,'').replace(/\bremind(ers?)?( me)?\b/i,'').replace(/^\s*(i have|i've got|i got|i need to|i have to|don[’']t let me forget( to)?|remember( to)?)\s*(an?\s+|the\s+|to\s+)?/i,'').replace(/\b(that|about the fact that)\s+i\s+(have|got|need to|have to|am going to|'ve got)\s+(an?\s+|the\s+)?/i,'').replace(/\s+/g,' ').trim();
+function assistAdd(x,hasWhen){
+const k0=$('kind').value,u0=$('urg').checked,n0=items.length;$('kind').value='';$('urg').checked=false;$('text').value=x;
+$('form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));$('kind').value=k0;$('urg').checked=u0;
+if(items.length==n0)return 'Sorry, I couldn’t add that one. Try the Add box on Today.';
+const it=items[items.length-1],d0=new Date(it.d),t0=new Date();t0.setHours(0,0,0,0);const diff=Math.round((d0-t0)/864e5);
+const when=(it.rep?'starting ':'')+(diff==0?'today':diff==1?'tomorrow':d0.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))+(it.t?' at '+clock(it.t):'');
+let m=hasWhen?`Done. I added ${it.k=='e'?'an event':it.k=='n'?'a note':'a reminder'}: “${it.x}” for ${when}.`:`I couldn’t find a date or time, so I saved “${it.x}” as a note.`;
+if(it.rep)m+=' It repeats '+({daily:'every day',weekly:'every week',monthly:'every month',yearly:'every year'}[it.rep])+'.';
+if(it.k!='n'){if(it.t)m+=it.urg?' You’ll get alerts 1 hour, 30 minutes and 15 minutes before, and at the time.':' You’ll get an alert 15 minutes before.';else m+=' You’ll get nudges at '+[st.s1,st.s2,st.s3].filter(Boolean).map(clock).join(', ')+' until you check it off.'}
+if(!cfg().url&&it.k!='n')m+=' Connect in Settings to receive alerts.';
+return m}
+function assistReply(t){
+if(pend&&/^(cancel|never ?mind|forget it|no)\b/i.test(t)){pend=null;return 'No problem, I dropped it.'}
+if(!pend&&/^(hi|hello|hey|help|what can you do)\b[\s!?.]*$/i.test(t))return INTRO();
+if(!pend&&/^(what|what's|whats|show|list|do i)\b/i.test(t)){const dd=/tomorrow/i.test(t)?1:0,d=new Date();d.setDate(d.getDate()+dd);
+const ls=items.filter(x=>['r','e'].includes(x.k)&&(onDay(x,d)||(dd==0&&carry(x,d)))&&!isDone(x,ymdL(d))).sort((a,b)=>(a.t||'99:99').localeCompare(b.t||'99:99')),nm=dd?'tomorrow':'today';
+return ls.length?'Here’s what you have '+nm+':\n'+ls.map(x=>'• '+(x.t?clock(x.t)+' ':'')+(x.k=='e'?'🎉 ':'')+x.x).join('\n'):'You have nothing scheduled '+nm+'.'}
+const text=pend?pend+' '+t:t,x=tidy(text),rp=repeat(x),has=!!parse(rp.s).t||DATE_RE.test(x)||!!rp.rep;
+if(!has&&!pend){pend=text;return 'Got it. When should I remind you? You can say “tomorrow at 5pm” or “today.”'}
+pend=null;return assistAdd(x,has)}
+$('cform').onsubmit=e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';talk(t,'me');talk(assistReply(t),'ai')};
+if(!chat.length)talk(INTRO(),'ai');else renderChat();
+const norm=s=>s.replace(/\b(?:an|one)\s+hour\s+and\s+a\s+half\b/gi,'90 minutes').replace(/\b(\d+)\s*(?:hours?|hrs?|h)\s+and\s+a\s+half\b/gi,(m,n)=>(n*60+30)+' minutes').replace(/\b(\d+)\s+and\s+a\s+half\s+(?:hours?|hrs?)\b/gi,(m,n)=>(n*60+30)+' minutes').replace(/\bhalf\s+an?\s+hour\b/gi,'30 minutes').replace(/\b(\d+)\s*(?:hours?|hrs?|h)\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?|m)\b/gi,(m,a,b)=>(a*60+ +b)+' minutes').replace(/\b(\d+\.\d+)\s*(?:hours?|hrs?)\b/gi,(m,n)=>Math.round(n*60)+' minutes');
+const HIDE=[['habits','Habits'],['assistant','Assistant'],['journal','Journal'],['birthdays','Birthdays'],['movies','Movies'],['store','Store']];
+function applyVis(){for(const [t] of HIDE)$('tab-'+t).hidden=!vis[t];
+$('tabs').style.gridTemplateColumns='repeat('+(vis.habits?3:2)+',1fr)';
+const cur=document.querySelector('main').dataset.tab;if(vis[cur]===false)tab('today')}
+function buildVis(){$('vis').replaceChildren(...HIDE.map(([t,l])=>{const lb=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!vis[t];
+c.onchange=()=>{vis[t]=c.checked;try{localStorage.setItem('mydayvis',JSON.stringify(vis))}catch(e){}applyVis()};lb.className='vrow';lb.append(c,' '+(t=='assistant'?ANAME():l));return lb}))}
+const THEMES={silver:{n:'Silver blue',a:'#7895b5',b:'#cbd8e4',g1:'#edf1f5',g2:'#dfe7ee',ink:'#344b62',soft:'#71879b'},rose:{n:'Rose',a:'#c98aa3',b:'#f1d3de',g1:'#fbf1f4',g2:'#f3dfe6',ink:'#5b3a4a',soft:'#9a7384'},sage:{n:'Sage',a:'#8aa88f',b:'#d3e3d5',g1:'#f0f5f0',g2:'#e0ebe1',ink:'#34503a',soft:'#6f8a75'},lavender:{n:'Lavender',a:'#9d8fc9',b:'#ddd6f0',g1:'#f3f0fa',g2:'#e6e0f4',ink:'#43395f',soft:'#80759f'},peach:{n:'Peach',a:'#e2a07a',b:'#f6dccb',g1:'#fcf3ec',g2:'#f5e3d6',ink:'#5e4030',soft:'#9d7b66'},sky:{n:'Sky',a:'#6fb0e0',b:'#cfe6f6',g1:'#eef6fc',g2:'#dcebf6',ink:'#2d4b66',soft:'#6b8aa6'}};
+let pick=localStorage.getItem('mydaytheme')||'auto';
+function applyPick(){const r=document.documentElement.style,t=THEMES[pick];
+for(const v of ['--g1','--g2','--ink','--soft'])r.removeProperty(v);
+if(t){r.setProperty('--a',t.a);r.setProperty('--b',t.b);r.setProperty('--g1',t.g1);r.setProperty('--g2',t.g2);r.setProperty('--ink',t.ink);r.setProperty('--soft',t.soft)}
+document.querySelectorAll('#swatches button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t==pick)))}
+$('swatches').replaceChildren(...['auto',...Object.keys(THEMES)].map(k=>{const b=document.createElement('button');b.type='button';b.dataset.t=k;b.className='swb';b.textContent=k=='auto'?'Auto':'';b.setAttribute('aria-label',k=='auto'?'Auto (changes with the season)':THEMES[k].n);if(k!='auto')b.style.background='linear-gradient(135deg,'+THEMES[k].a+','+THEMES[k].b+')';
+b.onclick=()=>{pick=k;try{localStorage.setItem('mydaytheme',k)}catch(e){}render()};return b}));
+const nameUI=()=>{$('tab-assistant').textContent=ANAME();$('aname').textContent=ANAME()};
+$('anm').addEventListener('input',()=>{st.aname=$('anm').value;nameUI();buildVis()});
+buildVis();applyVis();nameUI();
+
+function dropdown(el,title,open=true){if(!el||el.tagName=='DETAILS')return;const d=document.createElement('details'),s=document.createElement('summary');d.className=el.className;if(el.id)d.id=el.id;d.open=open;
+const hd=el.querySelector(':scope>h2');if(hd){s.textContent=hd.textContent;if(hd.id)s.id=hd.id;hd.remove()}else s.textContent=title;
+const kids=[...el.childNodes];el.replaceWith(d);d.append(s,...kids)}
+function wrapOut(el,title){if(!el)return;const d=document.createElement('details'),s=document.createElement('summary');d.className=el.className.replace('stack','').trim();d.open=true;s.textContent=title;el.replaceWith(d);d.append(s,el);el.className='stack'}
+const sec=x=>x&&x.closest('main>section');
+dropdown($('home'),'Today at a glance');
+{const w=$('week'),b=$('wkmore'),d=document.createElement('details'),s=document.createElement('summary');d.className='wide t';d.open=true;s.textContent='Calendar';w.replaceWith(d);d.append(s,w,b)}
+dropdown(sec($('text')),'Add something');
+dropdown(sec($('htext')),'Add a habit');wrapOut($('habits'),'My habits');
+dropdown(document.querySelector('main>section.j'),'Journal calendar');wrapOut($('jlist'),'Past entries');
+dropdown(sec($('bname')),'Add a birthday');wrapOut($('blist'),'Birthdays');
+dropdown(sec($('cin')),'My Assistant');
+dropdown(sec($('mtitle')),'Add a movie');wrapOut($('mlist'),'My movies');
+dropdown(sec($('storeAt')),'Store trip');dropdown(sec($('sitem')),'Add an item');
+nameUI();
 $('form').onsubmit=e=>{e.preventDefault();const x=$('text').value.trim();if(!x)return;
-const rp=repeat(x),p=parse(rp.s);if($('kind').value)p.k=$('kind').value;else if(rp.bday)p.k='e';
+const rp=repeat(norm(x)),p=parse(rp.s);p.x=p.x.replace(/^(to|that|about)\s+/i,'').trim()||p.x;p.x=p.x[0].toUpperCase()+p.x.slice(1);if($('kind').value)p.k=$('kind').value;else if(rp.bday)p.k='e';
 if(!$('kind').value&&!rp.rep&&p.k!='e'&&!p.t&&!$('urg').checked&&!/\b(urgent|asap|important)\b|!!/i.test(x)&&!/^\s*(please |can you )?(remind me|don['’]?t forget)\b/i.test(x)&&!/\b(today|tonight|tomorrow|tmrw|next week|(sun|mon|tue|wed|thu|fri|sat)[a-z]*day|\d{1,2}\/\d{1,2}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}|the \d{1,2}(st|nd|rd|th)|in (\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (day|week|month|hour|hr|min|minute)s?)\b/i.test(x))p.k='n';
 if(p.d==key(new Date())&&!/\b(today|tonight|in (\d+|an?) (min|hour|hr))/i.test(x))p.d=key(day);
 const ug=$('urg').checked||/\b(urgent|asap|important)\b|!!/i.test(x);
