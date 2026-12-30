@@ -538,14 +538,39 @@ if(!(st.aname||'').trim()&&chat.some(m=>m.t==NAMEQ)&&t.length&&t.length<=28&&!DA
 if(/^(what can you do|what do you do|help|tour|show me around|how does this work|how do you work)$/.test(l))return ['Here’s a quick tour.',TOUR.habits,TOUR.assistant,TOUR.journal,TOUR.birthdays,TOUR.movies,TOUR.store,TOUR.ask,TOUR.reminders,TOUR.themes];
 if(/\b(are you (an? )?ai|are you real|are you a robot|chatgpt)\b/.test(l))return 'I’m not AI. I’m a phrase reader built into your planner. I look for dates, times and key words, so I can miss unusual wording. I’ll ask when I need more.';
 if(/^(how|explain|what(?:'|’)?s|what is|tell me about)\b/.test(l)){
- const key=/habit|streak/.test(l)?'habits':/journal|lock/.test(l)?'journal':/birthday|gift/.test(l)?'birthdays':/movie|watch/.test(l)?'movies':/store|shopping|grocer/.test(l)?'store':/theme|colou?r|tab/.test(l)?'themes':/remind|alert|notif|time/.test(l)?'reminders':/assistant|you/.test(l)?'assistant':null;
+ const key=/habit|streak/.test(l)?'habits':/journal|lock/.test(l)?'journal':/birthday|gift/.test(l)?'birthdays':/movie|watch/.test(l)?'movies':/store|shopping|grocer/.test(l)?'store':/theme|colou?r|tab/.test(l)?'themes':/remind|alert|notif|time/.test(l)?'reminders':/assistant/.test(l)?'assistant':null;
  if(key)return TOUR[key]}
 const tm=[...l.matchAll(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b/g)];
 if(/\b(set|change|make|update)\b/.test(l)&&/\b(repeat|nudge|reminder)s?\b/.test(l)&&/\btimes?\b/.test(l)&&tm.length){
  st.slots=[...new Set(tm.map(m=>pad((+m[1]%12)+(m[3]=='p'?12:0))+':'+(m[2]||'00')))].sort();pushSet();buildSlots();
  return 'Done. I’ll nudge you about unfinished tasks at '+st.slots.map(clock).join(' and ')+' every day until you check them off.'}
 return null}
-function assistReply(t){const sp=helpReply(t);if(sp)return sp;
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function stripName(t){const n=(st.aname||'').trim();if(!n)return t.trim();const e=escRe(n);
+return t.trim().replace(new RegExp('^(?:(?:hey|hi|hello|ok|okay|yo|please)[\\s,]+)*'+e+'\\b[\\s,:!.-]*','i'),'').replace(new RegExp('[\\s,]+'+e+'[\\s.!?]*$','i'),'').replace(new RegExp(',\\s*'+e+'\\s*,','ig'),',').trim()}
+function smallTalk(t){const l=t.toLowerCase().replace(/[!.?,]+$/g,'').trim(),pick=a=>a[chat.length%a.length];
+if(/^(hi|hello|hey|hiya|yo|howdy|good (morning|afternoon|evening)|gm)(\s+there)?$/.test(l))return pick(['Hi! What should I remember for you?','Hello! Tell me what to add to your planner.','Hey there! What can I help you remember?']);
+if(/^(thanks|thank you|thank u|thx|ty|many thanks|appreciate it|much appreciated)\b.{0,20}$/.test(l))return pick(['You’re welcome! 💙','Anytime!','Happy to help.']);
+if(/^(bye|goodbye|good ?night|night night|see (you|ya)|later|talk (to you )?later|gtg)\b.{0,15}$/.test(l))return /night/.test(l)?'Good night! I’ll keep watching your reminders. 🌙':'Bye! I’ll keep an eye on your reminders. 👋';
+if(/^(how are you( doing)?|how('?s| is) it going|what('?s| is) up|sup|you good)\b.{0,15}$/.test(l))return 'Doing great and ready to help. What should I remember?';
+if(/^(who are you|what('?s| is) your name|what are you)$/.test(l))return 'I’m '+ANAME()+', the assistant built into your planner. I’m not AI, just a phrase reader. Type “'+ANAME()+' what can you do?” for a tour.';
+if(!pend&&/^(ok|okay|cool|great|awesome|nice|perfect|got it|sounds good|alright|k|lol|haha)$/.test(l))return pick(['👍','Anything else you’d like me to remember?']);
+if(!pend&&/^(yes|yeah|yep|sure|no|nope)$/.test(l))return 'Okay! Tell me what to remember whenever you’re ready.';
+if(!pend&&/^\S+$/.test(l)&&!DATE_RE.test(l)&&!/^(remind|reminder|help|tour)$/.test(l))return 'Tell me what to remember and when, like “remind me tomorrow at 5pm to call mom.”';
+return null}
+function assistReply(t){t=t.trim();const sp=helpReply(t);if(sp)return sp;
+const stk=smallTalk(t);if(stk){if(/^(thanks|thank|thx|ty|bye|goodbye|good ?night|night)/i.test(t))pend=null;return stk}
+const mS=t.match(/\b(?:add|put|get|buy|we need|i need)\s+(.+?)\s+(?:to|on|onto|for)\s+(?:my\s+|the\s+)?(?:store|shopping|grocery|groceries)(?:\s+list|\s+trip)?\b/i);
+if(mS){pend=null;const names=mS[1].split(/\s*(?:,|\band\b|&)\s*/).map(s=>s.trim().replace(/^(some|a|an|the)\s+/i,'')).filter(Boolean);
+for(const n of names)items.push({id:rid(),k:'s',x:n[0].toUpperCase()+n.slice(1),got:false,d:'',done:false});save();render();return 'Added '+names.join(', ')+' to your store list 🛒'}
+const mN=t.match(/^(?:add|save|put)\s+(.+?)\s+(?:to|in|into|on)\s+(?:my\s+)?notes?$/i)||t.match(/^notes?[:\s]+(.+)$/i);
+if(mN){pend=null;const x=mN[1].trim();items.push({id:rid(),k:'n',x:x[0].toUpperCase()+x.slice(1),d:key(new Date()),t:'',done:false});save();render();return 'Saved to your notes 📝'}
+const mB=t.match(/^(?:add|save|remember)?\s*(.+?)(?:['’]s)?\s+birthday\s+(?:is\s+)?(?:on\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/i);
+if(mB){pend=null;const nm=mB[1].trim().replace(/^(add|save|remember)\s+/i,''),mo='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(mB[2].toLowerCase())+1,dd=+mB[3];
+if(dd<1||dd>new Date(2024,mo,0).getDate())return 'That date doesn’t look right. Try “add Sam’s birthday June 3.”';
+items.push({id:rid(),k:'b',x:nm[0].toUpperCase()+nm.slice(1),md:pad(mo)+'-'+pad(dd),year:'',gift:false,likes:'',wish:'',d:'',done:false});save();render();
+return 'Added '+nm+'’s birthday ('+['January','February','March','April','May','June','July','August','September','October','November','December'][mo-1]+' '+dd+'). Open Birthdays and tick Gift? if you want a heads-up to buy a gift.'}
+
 if(pend&&/^(cancel|never ?mind|forget it|no)\b/i.test(t)){pend=null;return 'No problem, I dropped it.'}
 if(!pend&&/^(hi|hello|hey|help|what can you do)\b[\s!?.]*$/i.test(t))return INTRO();
 if(!pend&&/^(what|what's|whats|show|list|do i)\b/i.test(t)){const dd=/tomorrow/i.test(t)?1:0,d=new Date();d.setDate(d.getDate()+dd);
@@ -554,7 +579,7 @@ return ls.length?'Here’s what you have '+nm+':\n'+ls.map(x=>'• '+(x.t?clock(
 const text=pend?pend+' '+t:t,x=tidy(text),rp=repeat(x),has=!!parse(rp.s).t||DATE_RE.test(x)||!!rp.rep;
 if(!has&&!pend){pend=text;return 'Got it. When should I remind you? You can say “tomorrow at 5pm” or “today.”'}
 pend=null;return assistAdd(x,has)}
-$('cform').onsubmit=e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';if(chat.length&&chatOld())freshChat();talk(t,'me');let r;try{r=assistReply(t)}catch(err){r='Sorry, I couldn’t work that out. Try “remind me tomorrow at 5pm to call mom.”'}(Array.isArray(r)?r:[r]).forEach(m=>talk(m,'ai'))};
+$('cform').onsubmit=e=>{e.preventDefault();const t=$('cin').value.trim();if(!t)return;$('cin').value='';if(chat.length&&chatOld())freshChat();talk(t,'me');let r;try{r=assistReply(stripName(t)||'hello')}catch(err){r='Sorry, I couldn’t work that out. Try “remind me tomorrow at 5pm to call mom.”'}(Array.isArray(r)?r:[r]).forEach(m=>talk(m,'ai'))};
 if(!chat.length||chatOld())freshChat();else renderChat();
 const norm=s=>s.replace(/\b(?:an|one)\s+hour\s+and\s+a\s+half\b/gi,'90 minutes').replace(/\b(\d+)\s*(?:hours?|hrs?|h)\s+and\s+a\s+half\b/gi,(m,n)=>(n*60+30)+' minutes').replace(/\b(\d+)\s+and\s+a\s+half\s+(?:hours?|hrs?)\b/gi,(m,n)=>(n*60+30)+' minutes').replace(/\bhalf\s+an?\s+hour\b/gi,'30 minutes').replace(/\b(\d+)\s*(?:hours?|hrs?|h)\s*(?:and\s*)?(\d+)\s*(?:minutes?|mins?|m)\b/gi,(m,a,b)=>(a*60+ +b)+' minutes').replace(/\b(\d+\.\d+)\s*(?:hours?|hrs?)\b/gi,(m,n)=>Math.round(n*60)+' minutes');
 const HIDE=[['habits','Habits'],['assistant','Assistant'],['journal','Journal'],['birthdays','Birthdays'],['movies','Movies'],['store','Store']];
